@@ -1,0 +1,132 @@
+{
+  "id": "82cfae86-9f65-40c8-9a13-0b341f4663cc",
+  "name": "boar's head tavern",
+  "genre": "fantasy",
+  "setting": "A band of adventurers meet at a tavern",
+  "players": [
+    {
+      "id": "50160821-291c-4329-b0ca-465416dd837e",
+      "name": "Asa",
+      "type": "human",
+      "role": "Scout",
+      "stats": {
+        "str": 11,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "wis": 10,
+        "cha": 10
+      },
+      "inventory": [
+        "Torch",
+        "Map"
+      ],
+      "personality": "A scout who is thoughtful and strategic",
+      "hp": 10,
+      "maxHp": 10,
+      "level": 1,
+      "ocean": {
+        "openness": 50,
+        "conscientiousness": 50,
+        "extraversion": 51,
+        "agreeableness": 51,
+        "neuroticism": 50
+      },
+      "actionsObserved": 1
+    },
+    {
+      "id": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "name": "Lyra",
+      "type": "ai",
+      "model": "gemini-2.5-flash",
+      "role": "Bard",
+      "stats": {
+        "str": 9,
+        "dex": 14,
+        "con": 12,
+        "int": 13,
+        "wis": 11,
+        "cha": 13
+      },
+      "inventory": [
+        "Notebook",
+        "Cloak",
+        "Dagger"
+      ],
+      "personality": "Lyra is a jovial and inquisitive soul, always eager to uncover forgotten lore and new tales. She is driven by a desire to share beauty and inspire courage through her music, believing every journey holds a worthy song.",
+      "hp": 11,
+      "maxHp": 11,
+      "level": 1,
+      "ocean": {
+        "openness": 50,
+        "conscientiousness": 50,
+        "extraversion": 50,
+        "agreeableness": 50,
+        "neuroticism": 50
+      },
+      "actionsObserved": 0
+    }
+  ],
+  "currentScene": {
+    "id": "scene_1771714916744",
+    "description": "# The Tarnished Flagon — A Night of Restless Omens\n\nRain hammers the cobblestones outside the *Tarnished Flagon*, a squat, amber-lit tavern wedged between a blacksmith's forge and a shuttered apothecary on the edge of Millhaven's market district. Inside, the air is thick with pipe smoke, wet wool, and the smell of roasting barley, and a fire pops and hisses in a hearth large enough to stable a pony. Asa sits near the window, her map spread beneath a half-empty tankard, tracing a road that leads northeast into the Greywood — a forest locals seem reluctant to even name aloud. Across the table, Lyra's quill scratches quietly in her notebook, though her sharp eyes keep drifting to a hooded figure in the far corner who has not touched his drink, has not spoken, and has not once looked away from the door. Then, cutting through the low rumble of conversation, a young boy bursts through the tavern entrance soaking wet, chest heaving, clutching a torn satchel — and behind him, visible through the swinging door for just a moment, something large moves in the rain-dark street.",
+    "timestamp": 1771714916744,
+    "sceneNumber": 1
+  },
+  "history": [],
+  "messages": [
+    {
+      "id": "msg_1771714916744_af1g9",
+      "type": "scene_start",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "# The Tarnished Flagon — A Night of Restless Omens\n\nRain hammers the cobblestones outside the *Tarnished Flagon*, a squat, amber-lit tavern wedged between a blacksmith's forge and a shuttered apothecary on the edge of Millhaven's market district. Inside, the air is thick with pipe smoke, wet wool, and the smell of roasting barley, and a fire pops and hisses in a hearth large enough to stable a pony. Asa sits near the window, her map spread beneath a half-empty tankard, tracing a road that leads northeast into the Greywood — a forest locals seem reluctant to even name aloud. Across the table, Lyra's quill scratches quietly in her notebook, though her sharp eyes keep drifting to a hooded figure in the far corner who has not touched his drink, has not spoken, and has not once looked away from the door. Then, cutting through the low rumble of conversation, a young boy bursts through the tavern entrance soaking wet, chest heaving, clutching a torn satchel — and behind him, visible through the swinging door for just a moment, something large moves in the rain-dark street.",
+      "timestamp": 1771714916744
+    },
+    {
+      "id": "msg_1771715101169_5160w",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "hi yall",
+      "timestamp": 1771715101169
+    }
+  ],
+  "currentProposal": null,
+  "consensusThreshold": "majority",
+  "status": "active",
+  "memory": {
+    "short": [
+      {
+        "id": "msg_1771714916744_af1g9",
+        "type": "scene_start",
+        "playerId": null,
+        "playerName": "DM",
+        "content": "# The Tarnished Flagon — A Night of Restless Omens\n\nRain hammers the cobblestones outside the *Tarnished Flagon*, a squat, amber-lit tavern wedged between a blacksmith's forge and a shuttered apothecary on the edge of Millhaven's market district. Inside, the air is thick with pipe smoke, wet wool, and the smell of roasting barley, and a fire pops and hisses in a hearth large enough to stable a pony. Asa sits near the window, her map spread beneath a half-empty tankard, tracing a road that leads northeast into the Greywood — a forest locals seem reluctant to even name aloud. Across the table, Lyra's quill scratches quietly in her notebook, though her sharp eyes keep drifting to a hooded figure in the far corner who has not touched his drink, has not spoken, and has not once looked away from the door. Then, cutting through the low rumble of conversation, a young boy bursts through the tavern entrance soaking wet, chest heaving, clutching a torn satchel — and behind him, visible through the swinging door for just a moment, something large moves in the rain-dark street.",
+        "timestamp": 1771714916744
+      },
+      {
+        "id": "msg_1771715101169_5160w",
+        "type": "speak",
+        "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+        "playerName": "Asa",
+        "content": "hi yall",
+        "timestamp": 1771715101169
+      }
+    ],
+    "long": []
+  },
+  "world": {},
+  "deliberation": {
+    "phase": "deliberating",
+    "currentRound": 1,
+    "currentPlayerIndex": 0,
+    "currentStep": "waiting",
+    "running": true
+  },
+  "config": {
+    "maxDeliberationRounds": 3,
+    "autoPlay": false,
+    "speed": 1
+  }
+}

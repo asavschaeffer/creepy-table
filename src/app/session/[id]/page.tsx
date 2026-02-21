@@ -1,405 +1,348 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { Session, HistoryEntry } from '@/types';
+import { Session, GameMessage, DiceRollData } from '@/types';
 import Table from '@/components/Table';
-import CouncilLog from '@/components/CouncilLog';
-import Proposal from '@/components/Proposal';
+import Sidebar from '@/components/Sidebar';
 
-function HistoryAccordion({ history }: { history: HistoryEntry[] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="border-t border-white/10">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white/40 hover:text-white/60"
-      >
-        <span>History ({history.length})</span>
-        <span>{open ? '▲' : '▼'}</span>
-      </button>
-      {open && (
-        <div className="max-h-36 overflow-y-auto px-4 pb-3 space-y-2">
-          {history.map((entry, i) => (
-            <div key={i} className="border-l-2 border-white/10 pl-3 text-xs">
-              <div className="text-white/60 italic truncate">{entry.proposal}</div>
-              <div className="text-green-400/60">{entry.outcome}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+// ─── State Management ──────────────────────────────────────────────
+
+type SessionAction =
+  | { type: 'SET_SESSION'; session: Session }
+  | { type: 'ADD_MESSAGE'; message: GameMessage }
+  | { type: 'SET_DICE_ROLL'; roll: DiceRollData; playerName: string }
+  | { type: 'CLEAR_DICE_ROLL' }
+  | { type: 'SET_ERROR'; error: string }
+  | { type: 'CLEAR_ERROR' };
+
+interface SessionState {
+  session: Session | null;
+  activeDiceRoll: { roll: DiceRollData; playerName: string } | null;
+  error: string | null;
 }
+
+function sessionReducer(state: SessionState, action: SessionAction): SessionState {
+  switch (action.type) {
+    case 'SET_SESSION':
+      return { ...state, session: action.session, error: null };
+    case 'ADD_MESSAGE':
+      if (!state.session) return state;
+      return {
+        ...state,
+        session: {
+          ...state.session,
+          messages: [...state.session.messages, action.message],
+        },
+      };
+    case 'SET_DICE_ROLL':
+      return { ...state, activeDiceRoll: { roll: action.roll, playerName: action.playerName } };
+    case 'CLEAR_DICE_ROLL':
+      return { ...state, activeDiceRoll: null };
+    case 'SET_ERROR':
+      return { ...state, error: action.error };
+    case 'CLEAR_ERROR':
+      return { ...state, error: null };
+    default:
+      return state;
+  }
+}
+
+// ─── Session Page ──────────────────────────────────────────────────
 
 export default function SessionPage() {
   const params = useParams();
   const sessionId = params.id as string;
 
-  const [session, setSession] = useState<Session | null>(null);
-  const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [state, dispatch] = useReducer(sessionReducer, {
+    session: null,
+    activeDiceRoll: null,
+    error: null,
+  });
+
   const [currentHumanId, setCurrentHumanId] = useState<string | null>(null);
-  const [sceneLoading, setSceneLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [thinkingPlayerIds, setThinkingPlayerIds] = useState<Set<string>>(new Set());
-  const [speechBubbles, setSpeechBubbles] = useState<Map<string, string>>(new Map());
-  const prevLogLengthRef = useRef(0);
-  const bubbleTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const [started, setStarted] = useState(false);
+  const eventSourceRef = useRef<EventSource | null>(null);
+
+  // ─── Fetch initial session ───────────────────────────────────────
 
   const fetchSession = useCallback(async () => {
     try {
-      const res = await fetch('/api/session');
-      const sessions: Session[] = await res.json();
-      const found = sessions.find((s) => s.id === sessionId);
-      if (found) {
-        setSession(found);
-        if (!currentHumanId) {
-          const firstHuman = found.players.find((p) => p.type === 'human');
-          if (firstHuman) setCurrentHumanId(firstHuman.id);
-        }
+      const res = await fetch(`/api/session?id=${sessionId}`);
+      if (!res.ok) throw new Error('Session not found');
+      const session: Session = await res.json();
+      dispatch({ type: 'SET_SESSION', session });
+
+      // Auto-select first human player
+      if (!currentHumanId) {
+        const human = session.players.find(p => p.type === 'human');
+        if (human) setCurrentHumanId(human.id);
       }
-    } catch {
-      setError('Failed to load session');
+
+      // If session is already active, mark as started
+      if (session.status === 'active') setStarted(true);
+    } catch (err) {
+      dispatch({ type: 'SET_ERROR', error: err instanceof Error ? err.message : 'Failed to load session' });
     }
   }, [sessionId, currentHumanId]);
 
   useEffect(() => {
     fetchSession();
-    const interval = setInterval(fetchSession, 2000);
-    return () => clearInterval(interval);
   }, [fetchSession]);
 
-  // Detect new council log messages and show speech bubbles above avatars
+  // ─── SSE Connection ──────────────────────────────────────────────
+
   useEffect(() => {
-    if (!session) return;
-    const newMessages = session.councilLog.slice(prevLogLengthRef.current);
-    prevLogLengthRef.current = session.councilLog.length;
-    if (newMessages.length === 0) return;
+    if (!sessionId || !started) return;
 
-    setSpeechBubbles((prev) => {
-      const next = new Map(prev);
-      newMessages.forEach((msg) => next.set(msg.playerId, msg.content));
-      return next;
-    });
+    const es = new EventSource(`/api/stream?sessionId=${sessionId}`);
+    eventSourceRef.current = es;
 
-    newMessages.forEach((msg) => {
-      const existing = bubbleTimersRef.current.get(msg.playerId);
-      if (existing) clearTimeout(existing);
-      const timer = setTimeout(() => {
-        setSpeechBubbles((prev) => {
-          const next = new Map(prev);
-          next.delete(msg.playerId);
-          return next;
-        });
-        bubbleTimersRef.current.delete(msg.playerId);
-      }, 5000);
-      bubbleTimersRef.current.set(msg.playerId, timer);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.councilLog.length]);
-
-  const startSession = async () => {
-    setSceneLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/scene', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || `Scene generation failed (${res.status})`);
-        return;
+    es.addEventListener('message', (event) => {
+      try {
+        const message: GameMessage = JSON.parse(event.data);
+        dispatch({ type: 'ADD_MESSAGE', message });
+      } catch {
+        // ignore malformed events
       }
-      setSession(data);
-      triggerAIActions();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start session');
-    } finally {
-      setSceneLoading(false);
-    }
-  };
-
-  const triggerAIActions = async () => {
-    if (!session) return;
-    const aiPlayers = session.players.filter((p) => p.type === 'ai');
-    setThinkingPlayerIds(new Set(aiPlayers.map((p) => p.id)));
-    for (const player of aiPlayers) {
-      const reasonRes = await fetch('/api/reasoning', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, playerId: player.id, action: 'reason' }),
-      });
-      if (!reasonRes.ok) {
-        const d = await reasonRes.json();
-        console.error('Reasoning error:', d.error);
-      }
-
-      const speakRes = await fetch('/api/reasoning', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, playerId: player.id, action: 'speak' }),
-      });
-      if (!speakRes.ok) {
-        const d = await speakRes.json();
-        console.error('Speech error:', d.error);
-      }
-
-      setThinkingPlayerIds((prev) => {
-        const next = new Set(prev);
-        next.delete(player.id);
-        return next;
-      });
-    }
-    fetchSession();
-  };
-
-  const respondToChat = useCallback(async (activeSession: Session) => {
-    const aiPlayers = activeSession.players.filter((p) => p.type === 'ai');
-    if (aiPlayers.length === 0) return;
-
-    const respondent = aiPlayers[Math.floor(Math.random() * aiPlayers.length)];
-
-    setThinkingPlayerIds((prev) => new Set(prev).add(respondent.id));
-
-    await fetch('/api/reasoning', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId: activeSession.id, playerId: respondent.id, action: 'speak' }),
     });
 
-    setThinkingPlayerIds((prev) => {
-      const next = new Set(prev);
-      next.delete(respondent.id);
-      return next;
+    es.addEventListener('dice_roll', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.metadata?.kind === 'dice_roll') {
+          dispatch({
+            type: 'SET_DICE_ROLL',
+            roll: data.metadata,
+            playerName: data.playerName || 'Unknown',
+          });
+        }
+      } catch {
+        // ignore
+      }
     });
 
-    fetchSession();
-  }, [fetchSession]);
+    es.addEventListener('state_update', (event) => {
+      try {
+        // Refetch full session on state updates to stay in sync
+        const data = JSON.parse(event.data);
+        if (data.status || data.phase) {
+          fetchSession();
+        }
+      } catch {
+        // ignore
+      }
+    });
 
-  const handleSendMessage = async (content: string) => {
-    if (!session || !currentHumanId) return;
-    const player = session.players.find((p) => p.id === currentHumanId);
-    if (!player) return;
+    es.addEventListener('scene_start', () => {
+      fetchSession();
+    });
 
-    const msg = {
-      id: `msg-${Date.now()}`,
-      playerId: currentHumanId,
-      playerName: player.name,
-      content,
-      timestamp: Date.now(),
+    es.addEventListener('consensus_reached', () => {
+      fetchSession();
+    });
+
+    es.addEventListener('proposal_detected', () => {
+      fetchSession();
+    });
+
+    es.addEventListener('error', () => {
+      // EventSource will auto-reconnect
+    });
+
+    return () => {
+      es.close();
+      eventSourceRef.current = null;
     };
+  }, [sessionId, started, fetchSession]);
 
-    const updated = { ...session, councilLog: [...session.councilLog, msg] };
-    await fetch('/api/session', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    });
-    setSession(updated);
+  // Also poll periodically as a safety net for SSE gaps
+  useEffect(() => {
+    if (!started) return;
+    const interval = setInterval(fetchSession, 5000);
+    return () => clearInterval(interval);
+  }, [started, fetchSession]);
 
-    // Trigger one AI to respond to the message
-    if (session.status === 'active') respondToChat(updated);
-  };
+  // ─── Actions ─────────────────────────────────────────────────────
 
-  const handlePropose = async (action: string) => {
-    if (!currentHumanId) return;
-    const res = await fetch('/api/vote', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId, playerId: currentHumanId, action }),
-    });
-    const updated = await res.json();
-    setSession(updated);
-  };
-
-  const handleVote = async (vote: 'approve' | 'reject' | 'modify') => {
-    if (!currentHumanId) return;
-    const res = await fetch('/api/vote', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId, playerId: currentHumanId, vote }),
-    });
-    const updated = await res.json();
-    setSession(updated);
-  };
-
-  const handleAdvanceScene = async () => {
-    if (!session?.currentProposal) return;
-    setSceneLoading(true);
-    setError(null);
+  const startGame = async () => {
     try {
-      const res = await fetch('/api/scene', {
+      await fetch('/api/game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, action: 'start' }),
+      });
+      setStarted(true);
+      fetchSession();
+    } catch (err) {
+      dispatch({ type: 'SET_ERROR', error: err instanceof Error ? err.message : 'Failed to start game' });
+    }
+  };
+
+  const sendMessage = async (content: string) => {
+    if (!currentHumanId) return;
+    try {
+      await fetch('/api/game', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId,
-          approvedAction: session.currentProposal.action,
+          action: 'message',
+          playerId: currentHumanId,
+          content,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || `Scene generation failed (${res.status})`);
-        return;
-      }
-      data.currentProposal = null;
-      await fetch('/api/session', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      setSession(data);
-      triggerAIActions();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to advance scene');
-    } finally {
-      setSceneLoading(false);
+      dispatch({ type: 'SET_ERROR', error: err instanceof Error ? err.message : 'Failed to send message' });
     }
   };
 
-  if (!session) {
+  const vote = async (voteChoice: 'approve' | 'reject') => {
+    if (!currentHumanId) return;
+    try {
+      await fetch('/api/game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          action: 'vote',
+          playerId: currentHumanId,
+          vote: voteChoice,
+        }),
+      });
+    } catch (err) {
+      dispatch({ type: 'SET_ERROR', error: err instanceof Error ? err.message : 'Failed to vote' });
+    }
+  };
+
+  const pauseGame = async () => {
+    await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, action: 'pause' }),
+    });
+    fetchSession();
+  };
+
+  const resumeGame = async () => {
+    await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, action: 'resume' }),
+    });
+    fetchSession();
+  };
+
+  const setSpeed = async (speed: number) => {
+    await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, action: 'speed', speed }),
+    });
+    fetchSession();
+  };
+
+  // ─── Render ──────────────────────────────────────────────────────
+
+  if (!state.session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-950">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
+        <div className="text-white/40 text-sm">Loading session...</div>
       </div>
     );
   }
 
-  const isActive = session.status === 'active';
-  const showProposalResetNeeded = session.currentProposal?.status === 'rejected';
+  const { session, activeDiceRoll, error } = state;
+  const humanPlayers = session.players.filter(p => p.type === 'human');
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-hidden">
+      {/* Error banner */}
       {error && (
-        <div className="flex items-center justify-between bg-red-900/60 border-b border-red-700/50 px-6 py-2 text-sm text-red-200 flex-none">
-          <span>
-            <span className="font-semibold">Error:</span> {error}
-          </span>
-          <button onClick={() => setError(null)} className="ml-4 text-red-400 hover:text-red-200">
+        <div className="bg-red-900/50 border-b border-red-500/30 px-4 py-2 flex items-center justify-between">
+          <span className="text-red-200 text-sm">{error}</span>
+          <button
+            onClick={() => dispatch({ type: 'CLEAR_ERROR' })}
+            className="text-red-300/50 hover:text-red-200 text-sm"
+          >
             ✕
           </button>
         </div>
       )}
 
       {/* Header */}
-      <header className="h-14 flex-none border-b border-white/10 px-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-lg font-bold text-white">{session.name}</h1>
-          <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs text-white/50 capitalize">
+      <header className="h-14 flex items-center justify-between px-4 border-b border-white/10 bg-black/20 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <h1 className="text-white/90 font-semibold text-sm">{session.name}</h1>
+          <span className="text-[10px] bg-white/10 text-white/50 px-2 py-0.5 rounded-full uppercase">
             {session.genre}
           </span>
-          <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs text-white/50">
+          <span className="text-[10px] text-white/30">
             {session.players.length} players
           </span>
-          <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs text-white/50 capitalize">
-            {session.consensusThreshold}
-          </span>
         </div>
+
         <div className="flex items-center gap-3">
-          {currentHumanId && (
+          {/* Human player selector */}
+          {humanPlayers.length > 0 && (
             <select
-              value={currentHumanId}
-              onChange={(e) => setCurrentHumanId(e.target.value)}
-              className="rounded-lg bg-white/5 px-3 py-1 text-sm text-white outline-none"
+              value={currentHumanId || ''}
+              onChange={(e) => setCurrentHumanId(e.target.value || null)}
+              className="bg-white/5 border border-white/10 rounded text-xs text-white/60 px-2 py-1 appearance-none cursor-pointer"
             >
-              {session.players
-                .filter((p) => p.type === 'human')
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    Playing as: {p.name}
-                  </option>
-                ))}
+              <option value="">Observer mode</option>
+              {humanPlayers.map(p => (
+                <option key={p.id} value={p.id}>Playing as: {p.name}</option>
+              ))}
             </select>
           )}
-          {!isActive && (
+
+          {/* Start button */}
+          {session.status === 'setup' && !started && (
             <button
-              onClick={startSession}
-              disabled={sceneLoading}
-              className="rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-1.5 text-sm font-medium text-white hover:from-blue-500 hover:to-purple-500 disabled:opacity-50"
+              onClick={startGame}
+              disabled={session.players.length < 2}
+              className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg text-sm text-white font-medium transition-all"
             >
-              {sceneLoading ? 'Generating...' : 'Start Session'}
+              Start Game
             </button>
           )}
-          <span
-            className={`h-2 w-2 rounded-full ${isActive ? 'bg-green-400' : 'bg-yellow-400'}`}
-          />
+
+          {/* Status indicator */}
+          <div className={`w-2.5 h-2.5 rounded-full ${
+            session.status === 'active' ? 'bg-green-400 animate-pulse'
+            : session.status === 'paused' ? 'bg-yellow-400'
+            : session.status === 'complete' ? 'bg-blue-400'
+            : 'bg-white/20'
+          }`} />
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Table column */}
-        <div className="flex-1 flex items-center justify-center p-6 overflow-hidden">
-          <div className="w-full max-w-2xl aspect-square">
-            <Table
-              players={session.players}
-              scene={session.currentScene}
-              selectedPlayerId={selectedPlayerId}
-              onSelectPlayer={setSelectedPlayerId}
-              proposal={session.currentProposal}
-              isLoading={sceneLoading}
-              genre={session.genre}
-              thinkingPlayerIds={thinkingPlayerIds}
-              speechBubbles={speechBubbles}
-            />
-          </div>
+      {/* Main content */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Table area */}
+        <div className="flex-1 flex items-center justify-center p-4 overflow-hidden">
+          <Table
+            session={session}
+            activeDiceRoll={activeDiceRoll}
+            onDiceRollComplete={() => dispatch({ type: 'CLEAR_DICE_ROLL' })}
+            onPlayerClick={(id) => {
+              // Could open player detail or focus
+              console.log('Player clicked:', id);
+            }}
+          />
         </div>
 
-        {/* Right sidebar */}
-        <aside className="w-80 flex-none border-l border-white/10 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-hidden">
-            <CouncilLog
-              messages={session.councilLog}
-              players={session.players}
-              onSendMessage={handleSendMessage}
-              disabled={!isActive}
-            />
-          </div>
-
-          {session.history.length > 0 && (
-            <HistoryAccordion history={session.history} />
-          )}
-
-          <div className="flex-none border-t border-white/10">
-            {showProposalResetNeeded ? (
-              <div className="space-y-2 p-3">
-                <Proposal
-                  proposal={session.currentProposal}
-                  players={session.players}
-                  currentHumanId={currentHumanId}
-                  onPropose={handlePropose}
-                  onVote={handleVote}
-                  onAdvanceScene={handleAdvanceScene}
-                  disabled={!isActive}
-                />
-                <button
-                  onClick={async () => {
-                    const updated = { ...session, currentProposal: null };
-                    await fetch('/api/session', {
-                      method: 'PUT',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify(updated),
-                    });
-                    setSession(updated);
-                  }}
-                  className="w-full rounded-lg bg-white/10 py-2 text-sm text-white/70 hover:bg-white/20"
-                >
-                  Clear & Make New Proposal
-                </button>
-              </div>
-            ) : (
-              <Proposal
-                proposal={session.currentProposal}
-                players={session.players}
-                currentHumanId={currentHumanId}
-                onPropose={handlePropose}
-                onVote={handleVote}
-                onAdvanceScene={handleAdvanceScene}
-                disabled={!isActive}
-              />
-            )}
-          </div>
-        </aside>
+        {/* Sidebar */}
+        <Sidebar
+          session={session}
+          currentHumanId={currentHumanId}
+          onSendMessage={sendMessage}
+          onVote={vote}
+          onPause={pauseGame}
+          onResume={resumeGame}
+          onSpeedChange={setSpeed}
+        />
       </div>
     </div>
   );

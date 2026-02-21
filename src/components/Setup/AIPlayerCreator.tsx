@@ -2,24 +2,31 @@
 
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Player } from '@/types';
-import { AVAILABLE_MODELS, ModelProvider } from '@/lib/ai/client';
+import { Player, PlayerStats, DEFAULT_STATS, DEFAULT_OCEAN, AVAILABLE_MODELS } from '@/types';
 
 const PROFESSIONS = [
-  'Scout', 'Merchant', 'Warrior', 'Scholar', 'Healer', 'Rogue',
-  'Diplomat', 'Engineer', 'Mystic', 'Hunter', 'Sailor', 'Priest',
+  'Scout', 'Warrior', 'Scholar', 'Healer', 'Rogue', 'Ranger',
+  'Bard', 'Alchemist', 'Knight', 'Sorcerer', 'Diplomat', 'Merchant',
 ];
 
 const STARTER_ITEMS = [
   'Torch', 'Map', 'Rope', 'Healing Salve', 'Key', 'Compass',
   'Notebook', 'Lockpick', 'Cloak', 'Lantern', 'Dagger', 'Signal Horn',
+  'Shield', 'Spellbook', 'Herbs', 'Grappling Hook',
 ];
+
+const STAT_LABELS: Record<keyof PlayerStats, string> = {
+  str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA',
+};
 
 interface GeneratedSheet {
   name: string;
   profession: string;
-  stats: { courage: number; wit: number; patience: number };
+  personality: string;
+  stats: PlayerStats;
   inventory: string[];
+  hp: number;
+  maxHp: number;
 }
 
 interface Props {
@@ -31,7 +38,7 @@ interface Props {
 }
 
 export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd, onCancel }: Props) {
-  const [model, setModel] = useState<ModelProvider>('claude');
+  const [model, setModel] = useState(AVAILABLE_MODELS[0].id);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
   const [sheet, setSheet] = useState<GeneratedSheet | null>(null);
@@ -40,7 +47,8 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
   const [editName, setEditName] = useState('');
   const [editProfession, setEditProfession] = useState('');
   const [professionDropdown, setProfessionDropdown] = useState('');
-  const [editStats, setEditStats] = useState({ courage: 10, wit: 10, patience: 10 });
+  const [editPersonality, setEditPersonality] = useState('');
+  const [editStats, setEditStats] = useState<PlayerStats>({ ...DEFAULT_STATS });
   const [editItems, setEditItems] = useState<string[]>([]);
 
   const handleGenerate = async () => {
@@ -61,6 +69,7 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
       const data: GeneratedSheet = await res.json();
       setSheet(data);
       setEditName(data.name);
+      setEditPersonality(data.personality || '');
       const matched = PROFESSIONS.find(
         (p) => p.toLowerCase() === data.profession.toLowerCase()
       );
@@ -88,12 +97,15 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
     }
   };
 
-  const setStat = (stat: keyof typeof editStats, value: number) => {
-    setEditStats({ ...editStats, [stat]: Math.min(20, Math.max(1, value)) });
+  const setStat = (stat: keyof PlayerStats, value: number) => {
+    setEditStats({ ...editStats, [stat]: Math.min(20, Math.max(3, value)) });
   };
 
   const handleAdd = () => {
     if (!editName.trim() || !editProfession.trim()) return;
+
+    const conMod = Math.floor((editStats.con - 10) / 2);
+    const hp = 10 + conMod;
 
     const player: Player = {
       id: uuidv4(),
@@ -103,26 +115,29 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
       role: editProfession.trim(),
       stats: editStats,
       inventory: editItems,
-      personality: `A ${editProfession.toLowerCase()} with a unique perspective shaped by the ${genre} world.`,
-      currentReasoning: '',
-      isOnline: true,
+      personality: editPersonality || `A ${editProfession.toLowerCase()} with a unique perspective.`,
+      hp,
+      maxHp: hp,
+      level: 1,
+      ocean: { ...DEFAULT_OCEAN },
+      actionsObserved: 0,
     };
 
     onAdd(player);
   };
 
-  const statTotal = editStats.courage + editStats.wit + editStats.patience;
+  const statTotal = Object.values(editStats).reduce((a, b) => a + b, 0);
 
   return (
     <div className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-950/20 p-4">
-      <h3 className="text-sm font-semibold text-purple-300">🤖 New AI Player</h3>
+      <h3 className="text-sm font-semibold text-purple-300">New AI Player</h3>
 
       <div className="flex gap-3 items-end">
         <div className="flex-1">
           <label className="mb-1 block text-xs text-white/40">AI Model</label>
           <select
             value={model}
-            onChange={(e) => setModel(e.target.value as ModelProvider)}
+            onChange={(e) => setModel(e.target.value)}
             disabled={generating}
             className="w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40 disabled:opacity-50"
           >
@@ -139,7 +154,7 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
           {generating ? (
             <span className="flex items-center gap-2">
               <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-purple-400 border-t-transparent" />
-              Generating…
+              Generating...
             </span>
           ) : sheet ? 'Regenerate' : 'Generate Sheet'}
         </button>
@@ -178,7 +193,7 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
                 {PROFESSIONS.map((p) => (
                   <option key={p} value={p}>{p}</option>
                 ))}
-                <option value="Custom">Custom…</option>
+                <option value="Custom">Custom...</option>
               </select>
               {professionDropdown === 'Custom' && (
                 <input
@@ -192,20 +207,36 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
             </div>
           </div>
 
+          {/* Personality */}
+          <div>
+            <label className="mb-1 block text-xs text-white/40">Personality</label>
+            <textarea
+              value={editPersonality}
+              onChange={(e) => setEditPersonality(e.target.value)}
+              rows={2}
+              className="w-full resize-none rounded-lg bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:ring-1 focus:ring-purple-500/40"
+              placeholder="A brief personality description..."
+            />
+          </div>
+
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="text-xs text-white/40">Stats (1–20 each)</label>
-              <span className={`text-xs font-mono ${statTotal === 35 ? 'text-green-400' : 'text-white/40'}`}>
-                Total: {statTotal} / ~35
+              <label className="text-xs text-white/40">Stats (3-20 each)</label>
+              <span className={`text-xs font-mono ${
+                statTotal >= 68 && statTotal <= 76 ? 'text-green-400'
+                : statTotal > 80 ? 'text-red-400'
+                : 'text-white/40'
+              }`}>
+                Total: {statTotal} / ~72
               </span>
             </div>
-            <div className="space-y-2">
-              {(['courage', 'wit', 'patience'] as const).map((stat) => (
-                <div key={stat} className="flex items-center gap-3">
-                  <span className="w-16 text-xs capitalize text-white/60">{stat}</span>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(STAT_LABELS) as (keyof PlayerStats)[]).map((stat) => (
+                <div key={stat} className="flex items-center gap-2">
+                  <span className="w-8 text-xs font-bold text-white/50">{STAT_LABELS[stat]}</span>
                   <input
                     type="range"
-                    min={1}
+                    min={3}
                     max={20}
                     value={editStats[stat]}
                     onChange={(e) => setStat(stat, parseInt(e.target.value))}
@@ -213,11 +244,11 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
                   />
                   <input
                     type="number"
-                    min={1}
+                    min={3}
                     max={20}
                     value={editStats[stat]}
-                    onChange={(e) => setStat(stat, parseInt(e.target.value) || 1)}
-                    className="w-12 rounded bg-white/5 px-2 py-1 text-center text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40"
+                    onChange={(e) => setStat(stat, parseInt(e.target.value) || 10)}
+                    className="w-11 rounded bg-white/5 px-1.5 py-1 text-center text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40"
                   />
                 </div>
               ))}
@@ -229,7 +260,7 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
               <label className="text-xs text-white/40">Starter Items</label>
               <span className="text-xs text-white/40">{editItems.length}/3 selected</span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {STARTER_ITEMS.map((item) => {
                 const checked = editItems.includes(item);
                 const disabled = !checked && editItems.length >= 3;
@@ -246,7 +277,7 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
                         : 'bg-white/5 text-white/50 hover:bg-white/10 border border-white/10'
                     }`}
                   >
-                    {checked ? '✓ ' : ''}{item}
+                    {checked ? '+ ' : ''}{item}
                   </button>
                 );
               })}

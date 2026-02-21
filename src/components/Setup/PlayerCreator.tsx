@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Player } from '@/types';
+import { Player, PlayerStats, DEFAULT_STATS, DEFAULT_OCEAN } from '@/types';
 
 interface Props {
   onAdd: (player: Player) => void;
@@ -10,19 +10,24 @@ interface Props {
 }
 
 const PROFESSIONS = [
-  'Scout', 'Merchant', 'Warrior', 'Scholar', 'Healer', 'Rogue',
-  'Diplomat', 'Engineer', 'Mystic', 'Hunter', 'Sailor', 'Priest',
+  'Scout', 'Warrior', 'Scholar', 'Healer', 'Rogue', 'Ranger',
+  'Bard', 'Alchemist', 'Knight', 'Sorcerer', 'Diplomat', 'Merchant',
 ];
 
 const STARTER_ITEMS = [
   'Torch', 'Map', 'Rope', 'Healing Salve', 'Key', 'Compass',
   'Notebook', 'Lockpick', 'Cloak', 'Lantern', 'Dagger', 'Signal Horn',
+  'Shield', 'Spellbook', 'Herbs', 'Grappling Hook',
 ];
+
+const STAT_LABELS: Record<keyof PlayerStats, string> = {
+  str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA',
+};
 
 export default function PlayerCreator({ onAdd, onCancel }: Props) {
   const [name, setName] = useState('');
   const [profession, setProfession] = useState(PROFESSIONS[0]);
-  const [stats, setStats] = useState({ courage: 10, wit: 10, patience: 10 });
+  const [stats, setStats] = useState<PlayerStats>({ ...DEFAULT_STATS });
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
 
   const toggleItem = (item: string) => {
@@ -33,12 +38,15 @@ export default function PlayerCreator({ onAdd, onCancel }: Props) {
     }
   };
 
-  const setStat = (stat: keyof typeof stats, value: number) => {
-    setStats({ ...stats, [stat]: Math.min(20, Math.max(1, value)) });
+  const setStat = (stat: keyof PlayerStats, value: number) => {
+    setStats({ ...stats, [stat]: Math.min(20, Math.max(3, value)) });
   };
 
   const handleAdd = () => {
     if (!name.trim()) return;
+
+    const conMod = Math.floor((stats.con - 10) / 2);
+    const hp = 10 + conMod;
 
     const player: Player = {
       id: uuidv4(),
@@ -48,18 +56,21 @@ export default function PlayerCreator({ onAdd, onCancel }: Props) {
       stats,
       inventory: selectedItems,
       personality: `A ${profession.toLowerCase()} who is thoughtful and strategic`,
-      currentReasoning: '',
-      isOnline: true,
+      hp,
+      maxHp: hp,
+      level: 1,
+      ocean: { ...DEFAULT_OCEAN },
+      actionsObserved: 0,
     };
 
     onAdd(player);
   };
 
-  const statTotal = stats.courage + stats.wit + stats.patience;
+  const statTotal = Object.values(stats).reduce((a, b) => a + b, 0);
 
   return (
     <div className="space-y-4 rounded-lg border border-blue-500/30 bg-blue-950/20 p-4">
-      <h3 className="text-sm font-semibold text-blue-300">👤 New Human Player</h3>
+      <h3 className="text-sm font-semibold text-blue-300">New Human Player</h3>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -88,18 +99,22 @@ export default function PlayerCreator({ onAdd, onCancel }: Props) {
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <label className="text-xs text-white/40">Stats (1–20 each)</label>
-          <span className={`text-xs font-mono ${statTotal === 35 ? 'text-green-400' : statTotal > 40 ? 'text-red-400' : 'text-white/40'}`}>
-            Total: {statTotal} / ~35
+          <label className="text-xs text-white/40">Stats (3-20 each)</label>
+          <span className={`text-xs font-mono ${
+            statTotal >= 68 && statTotal <= 76 ? 'text-green-400'
+            : statTotal > 80 ? 'text-red-400'
+            : 'text-white/40'
+          }`}>
+            Total: {statTotal} / ~72
           </span>
         </div>
-        <div className="space-y-2">
-          {(['courage', 'wit', 'patience'] as const).map((stat) => (
-            <div key={stat} className="flex items-center gap-3">
-              <span className="w-16 text-xs capitalize text-white/60">{stat}</span>
+        <div className="grid grid-cols-2 gap-2">
+          {(Object.keys(STAT_LABELS) as (keyof PlayerStats)[]).map((stat) => (
+            <div key={stat} className="flex items-center gap-2">
+              <span className="w-8 text-xs font-bold text-white/50">{STAT_LABELS[stat]}</span>
               <input
                 type="range"
-                min={1}
+                min={3}
                 max={20}
                 value={stats[stat]}
                 onChange={(e) => setStat(stat, parseInt(e.target.value))}
@@ -107,11 +122,11 @@ export default function PlayerCreator({ onAdd, onCancel }: Props) {
               />
               <input
                 type="number"
-                min={1}
+                min={3}
                 max={20}
                 value={stats[stat]}
-                onChange={(e) => setStat(stat, parseInt(e.target.value) || 1)}
-                className="w-12 rounded bg-white/5 px-2 py-1 text-center text-sm text-white outline-none focus:ring-1 focus:ring-blue-500/40"
+                onChange={(e) => setStat(stat, parseInt(e.target.value) || 10)}
+                className="w-11 rounded bg-white/5 px-1.5 py-1 text-center text-sm text-white outline-none focus:ring-1 focus:ring-blue-500/40"
               />
             </div>
           ))}
@@ -123,7 +138,7 @@ export default function PlayerCreator({ onAdd, onCancel }: Props) {
           <label className="text-xs text-white/40">Starter Items</label>
           <span className="text-xs text-white/40">{selectedItems.length}/3 selected</span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5">
           {STARTER_ITEMS.map((item) => {
             const checked = selectedItems.includes(item);
             const disabled = !checked && selectedItems.length >= 3;
@@ -140,7 +155,7 @@ export default function PlayerCreator({ onAdd, onCancel }: Props) {
                     : 'bg-white/5 text-white/50 hover:bg-white/10 border border-white/10'
                 }`}
               >
-                {checked ? '✓ ' : ''}{item}
+                {checked ? '+ ' : ''}{item}
               </button>
             );
           })}

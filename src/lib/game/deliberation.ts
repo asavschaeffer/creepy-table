@@ -1,0 +1,581 @@
+import {
+  Session,
+  GameMessage,
+  Proposal,
+  DiceRollData,
+  DEFAULT_DELIBERATION,
+} from '@/types';
+import {
+  generateOpeningScene,
+  generateNextScene,
+  generatePlayerThought,
+  generatePlayerSpeech,
+  generatePlayerVote,
+} from '@/lib/ai/dm';
+import { validate } from './validation';
+import { applyOCEANAdjustments } from './validation';
+import { resolveAction } from './resolution';
+import { addToShortTerm, flushToLongTerm } from './memory';
+import { getSession, setSession, broadcastSSE } from './state';
+import { checkConsensus } from './consensus';
+
+// ─── Message Factory ───────────────────────────────────────────────
+
+function msg(
+  type: GameMessage['type'],
+  content: string,
+  playerId: string | null = null,
+  playerName = 'DM',
+  metadata?: GameMessage['metadata']
+): GameMessage {
+  return {
+    id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    type,
+    playerId,
+    playerName,
+    content,
+    metadata,
+    timestamp: Date.now(),
+  };
+}
+
+function addMessage(session: Session, message: GameMessage): void {
+  session.messages.push(message);
+  addToShortTerm(session.memory, message);
+  broadcastSSE(session.id, 'message', message);
+}
+
+// ─── Game Lifecycle ────────────────────────────────────────────────
+
+/**
+ * Start a new game session. Generates the opening scene.
+ */
+export async function startGame(sessionId: string): Promise<void> {
+  const session = getSession(sessionId);
+  if (!session) throw new Error('Session not found');
+
+  session.status = 'active';
+  session.deliberation = { ...DEFAULT_DELIBERATION, phase: 'scene_presented', running: true };
+
+  // Generate opening scene
+  const scene = await generateOpeningScene(session);
+  session.currentScene = scene;
+
+  // Announce scene
+  const sceneMsg = msg('scene_start', scene.description);
+  addMessage(session, sceneMsg);
+
+  setSession(session);
+  broadcastSSE(session.id, 'scene_start', { scene });
+
+  // If auto-play, start the deliberation loop
+  if (session.config.autoPlay || session.players.every(p => p.type === 'ai')) {
+    // Small delay for the scene to be displayed
+    setTimeout(() => runDeliberationLoop(sessionId), 1500);
+  }
+}
+
+/**
+ * The main deliberation loop. Runs automatically for AI-only parties.
+ * For mixed parties, advances one AI player at a time when triggered.
+ */
+export async function runDeliberationLoop(sessionId: string): Promise<void> {
+  const session = getSession(sessionId);
+  if (!session || session.status !== 'active') return;
+  if (!session.deliberation.running) return;
+
+  const { maxDeliberationRounds } = session.config;
+  const speed = session.config.speed;
+  const baseDelay = Math.max(500, 2000 / speed);
+
+  session.deliberation.phase = 'deliberating';
+  session.deliberation.currentRound = 1;
+  setSession(session);
+
+  // Deliberation rounds
+  for (let round = 1; round <= maxDeliberationRounds; round++) {
+    const freshSession = getSession(sessionId);
+    if (!freshSession || !freshSession.deliberation.running) return;
+
+    freshSession.deliberation.currentRound = round;
+    setSession(freshSession);
+
+    // Each player takes a turn
+    for (let i = 0; i < freshSession.players.length; i++) {
+      const currentSession = getSession(sessionId);
+      if (!currentSession || !currentSession.deliberation.running) return;
+
+      const player = currentSession.players[i];
+      currentSession.deliberation.currentPlayerIndex = i;
+
+      // Skip human players in auto-play — they input via API
+      if (player.type === 'human' && !currentSession.config.autoPlay) {
+        currentSession.deliberation.currentStep = 'waiting';
+        setSession(currentSession);
+        broadcastSSE(sessionId, 'state_update', {
+          phase: 'deliberating',
+          waitingFor: player.id,
+          playerName: player.name,
+        });
+        // Pause the loop — human will trigger advancement via API
+        return;
+      }
+
+      // AI player's turn: think, then speak
+      currentSession.deliberation.currentStep = 'thinking';
+      setSession(currentSession);
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'deliberating',
+        currentPlayer: player.id,
+        step: 'thinking',
+      });
+
+      await delay(baseDelay * 0.5);
+
+      // Generate thought
+      const thought = await generatePlayerThought(player, currentSession);
+      const thoughtMsg = msg('think', thought, player.id, player.name);
+      addMessage(currentSession, thoughtMsg);
+
+      await delay(baseDelay);
+
+      // Generate speech
+      currentSession.deliberation.currentStep = 'speaking';
+      setSession(currentSession);
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'deliberating',
+        currentPlayer: player.id,
+        step: 'speaking',
+      });
+
+      const speech = await generatePlayerSpeech(player, currentSession, thought);
+      const speechMsg = msg('speak', speech, player.id, player.name);
+      addMessage(currentSession, speechMsg);
+
+      setSession(currentSession);
+
+      // Run validation layer (detect proposals, assess OCEAN)
+      const validationResult = await validate(currentSession, [thoughtMsg, speechMsg]);
+
+      // Apply OCEAN adjustments
+      for (const adj of validationResult.oceanAdjustments) {
+        const p = currentSession.players.find(pl => pl.id === adj.playerId);
+        if (p) {
+          p.ocean = applyOCEANAdjustments(p.ocean, adj.adjustments, p.actionsObserved);
+          p.actionsObserved++;
+          broadcastSSE(sessionId, 'ocean_update', {
+            playerId: p.id,
+            ocean: p.ocean,
+            actionsObserved: p.actionsObserved,
+          });
+        }
+      }
+
+      // If a proposal was detected, initiate voting
+      if (validationResult.proposalDetected && validationResult.proposalAction) {
+        await initiateProposal(
+          currentSession,
+          validationResult.proposalPlayerId || player.id,
+          validationResult.proposalAction
+        );
+        setSession(currentSession);
+
+        // Run voting
+        const approved = await runVoting(sessionId);
+        if (approved) {
+          await resolveAndAdvance(sessionId);
+          return; // Scene changed, loop will restart
+        }
+        // If rejected, continue deliberating
+      }
+
+      await delay(baseDelay * 0.5);
+    }
+  }
+
+  // If we've exhausted all rounds without a proposal, DM prompts for action
+  const finalSession = getSession(sessionId);
+  if (finalSession && finalSession.deliberation.running) {
+    const promptMsg = msg(
+      'dm_narration',
+      'The group has been deliberating for a while. The moment calls for a decision — what will the party do?'
+    );
+    addMessage(finalSession, promptMsg);
+    setSession(finalSession);
+
+    // Reset rounds and continue
+    finalSession.deliberation.currentRound = 1;
+    setSession(finalSession);
+    setTimeout(() => runDeliberationLoop(sessionId), baseDelay);
+  }
+}
+
+// ─── Human Player Turn ─────────────────────────────────────────────
+
+/**
+ * Process a human player's message and continue the game loop.
+ */
+export async function handleHumanMessage(
+  sessionId: string,
+  playerId: string,
+  content: string
+): Promise<void> {
+  const session = getSession(sessionId);
+  if (!session) throw new Error('Session not found');
+
+  const player = session.players.find(p => p.id === playerId);
+  if (!player) throw new Error('Player not found');
+
+  // Add human speech
+  const speechMsg = msg('speak', content, player.id, player.name);
+  addMessage(session, speechMsg);
+
+  // Run validation
+  const recentMessages = session.memory.short.slice(-6);
+  const validationResult = await validate(session, recentMessages);
+
+  // Apply OCEAN
+  for (const adj of validationResult.oceanAdjustments) {
+    const p = session.players.find(pl => pl.id === adj.playerId);
+    if (p) {
+      p.ocean = applyOCEANAdjustments(p.ocean, adj.adjustments, p.actionsObserved);
+      p.actionsObserved++;
+    }
+  }
+
+  // Check for proposal
+  if (validationResult.proposalDetected && validationResult.proposalAction && !session.currentProposal) {
+    await initiateProposal(
+      session,
+      validationResult.proposalPlayerId || playerId,
+      validationResult.proposalAction
+    );
+    setSession(session);
+
+    // Run voting
+    const approved = await runVoting(sessionId);
+    if (approved) {
+      await resolveAndAdvance(sessionId);
+      return;
+    }
+  }
+
+  setSession(session);
+
+  // Continue the deliberation loop (advance to next AI player)
+  const nextPlayerIndex = session.deliberation.currentPlayerIndex + 1;
+  if (nextPlayerIndex < session.players.length) {
+    session.deliberation.currentPlayerIndex = nextPlayerIndex;
+    setSession(session);
+  }
+
+  // Resume the loop
+  if (session.deliberation.running) {
+    setTimeout(() => runDeliberationLoop(sessionId), 500);
+  }
+}
+
+// ─── Proposal & Voting ─────────────────────────────────────────────
+
+async function initiateProposal(
+  session: Session,
+  playerId: string,
+  action: string
+): Promise<void> {
+  const player = session.players.find(p => p.id === playerId);
+  if (!player) return;
+
+  const proposal: Proposal = {
+    id: `prop_${Date.now()}`,
+    playerId,
+    playerName: player.name,
+    action,
+    votes: {},
+    status: 'voting',
+    detectedAt: Date.now(),
+  };
+
+  // Initialize votes as pending for all players
+  for (const p of session.players) {
+    proposal.votes[p.id] = 'pending';
+  }
+  // Proposer auto-approves
+  proposal.votes[playerId] = 'approve';
+
+  session.currentProposal = proposal;
+  session.deliberation.phase = 'proposal_active';
+
+  const proposalMsg = msg(
+    'propose',
+    `${player.name} proposes: "${action}"`,
+    playerId,
+    player.name,
+    { kind: 'proposal', proposalId: proposal.id, action }
+  );
+  addMessage(session, proposalMsg);
+
+  broadcastSSE(session.id, 'proposal_detected', { proposal });
+}
+
+/**
+ * Run the voting phase. AI players vote automatically.
+ * Returns true if the proposal was approved.
+ */
+async function runVoting(sessionId: string): Promise<boolean> {
+  const session = getSession(sessionId);
+  if (!session || !session.currentProposal) return false;
+
+  session.deliberation.currentStep = 'voting';
+  setSession(session);
+
+  const proposal = session.currentProposal;
+  const speed = session.config.speed;
+  const voteDelay = Math.max(300, 1000 / speed);
+
+  // Each AI player votes
+  for (const player of session.players) {
+    if (player.id === proposal.playerId) continue; // proposer already approved
+    if (player.type === 'human') continue; // humans vote via UI
+
+    const currentSession = getSession(sessionId);
+    if (!currentSession || !currentSession.currentProposal) return false;
+
+    await delay(voteDelay);
+
+    // Generate thought about the proposal
+    const thought = await generatePlayerThought(player, currentSession);
+    const thoughtMsg = msg('think', thought, player.id, player.name);
+    addMessage(currentSession, thoughtMsg);
+
+    // Generate vote
+    const { vote, reasoning } = await generatePlayerVote(
+      player,
+      { action: proposal.action, playerName: proposal.playerName },
+      currentSession
+    );
+
+    currentSession.currentProposal!.votes[player.id] = vote;
+
+    const voteMsg = msg(
+      'vote',
+      `${player.name} votes: ${vote.toUpperCase()} — ${reasoning}`,
+      player.id,
+      player.name,
+      { kind: 'vote', proposalId: proposal.id, vote, reasoning }
+    );
+    addMessage(currentSession, voteMsg);
+    setSession(currentSession);
+
+    // Check consensus after each vote
+    const result = checkConsensus(currentSession.currentProposal!, currentSession);
+    if (result === 'approved') {
+      currentSession.currentProposal!.status = 'approved';
+      broadcastSSE(sessionId, 'consensus_reached', {
+        proposal: currentSession.currentProposal,
+        result: 'approved',
+      });
+      setSession(currentSession);
+      return true;
+    } else if (result === 'rejected') {
+      currentSession.currentProposal!.status = 'rejected';
+      const rejectMsg = msg('dm_narration', `The proposal was rejected. The party continues deliberating.`);
+      addMessage(currentSession, rejectMsg);
+      currentSession.currentProposal = null;
+      currentSession.deliberation.phase = 'deliberating';
+      broadcastSSE(sessionId, 'consensus_reached', {
+        proposal: currentSession.currentProposal,
+        result: 'rejected',
+      });
+      setSession(currentSession);
+      return false;
+    }
+  }
+
+  // Check if we're waiting on human votes
+  const currentSession = getSession(sessionId);
+  if (currentSession?.currentProposal) {
+    const hasPendingHumans = currentSession.players
+      .filter(p => p.type === 'human')
+      .some(p => currentSession.currentProposal?.votes[p.id] === 'pending');
+
+    if (hasPendingHumans) {
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'proposal_active',
+        waitingForHumanVotes: true,
+      });
+      return false; // Will be resolved when human votes come in via API
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Process a human player's vote on the current proposal.
+ */
+export async function handleHumanVote(
+  sessionId: string,
+  playerId: string,
+  vote: 'approve' | 'reject'
+): Promise<void> {
+  const session = getSession(sessionId);
+  if (!session || !session.currentProposal) throw new Error('No active proposal');
+
+  const player = session.players.find(p => p.id === playerId);
+  if (!player) throw new Error('Player not found');
+
+  session.currentProposal.votes[playerId] = vote;
+
+  const voteMsg = msg(
+    'vote',
+    `${player.name} votes: ${vote.toUpperCase()}`,
+    playerId,
+    player.name,
+    { kind: 'vote', proposalId: session.currentProposal.id, vote, reasoning: '' }
+  );
+  addMessage(session, voteMsg);
+  setSession(session);
+
+  // Check consensus
+  const result = checkConsensus(session.currentProposal, session);
+  if (result === 'approved') {
+    session.currentProposal.status = 'approved';
+    broadcastSSE(sessionId, 'consensus_reached', {
+      proposal: session.currentProposal,
+      result: 'approved',
+    });
+    setSession(session);
+    await resolveAndAdvance(sessionId);
+  } else if (result === 'rejected') {
+    session.currentProposal.status = 'rejected';
+    const rejectMsg = msg('dm_narration', 'The proposal was rejected. The party continues deliberating.');
+    addMessage(session, rejectMsg);
+    session.currentProposal = null;
+    session.deliberation.phase = 'deliberating';
+    setSession(session);
+    // Resume deliberation
+    if (session.deliberation.running) {
+      setTimeout(() => runDeliberationLoop(sessionId), 1000);
+    }
+  }
+}
+
+// ─── Resolution & Scene Advancement ────────────────────────────────
+
+async function resolveAndAdvance(sessionId: string): Promise<void> {
+  const session = getSession(sessionId);
+  if (!session || !session.currentProposal) return;
+
+  session.deliberation.phase = 'resolving';
+  setSession(session);
+
+  const proposal = session.currentProposal;
+
+  // Resolve the action with dice
+  const { diceRoll, outcome, stateChanges } = await resolveAction(
+    session,
+    proposal.action,
+    proposal.playerId
+  );
+
+  // Add the resolution messages to session
+  const diceMsg = msg(
+    'dice_roll',
+    `${proposal.playerName} rolls: ${diceRoll.roll} (d20) + ${diceRoll.modifier} (${diceRoll.stat.toUpperCase()}) = ${diceRoll.total} vs DC ${diceRoll.dc} — ${diceRoll.success ? 'SUCCESS!' : 'FAILURE!'}`,
+    null,
+    'DM',
+    diceRoll
+  );
+  addMessage(session, diceMsg);
+
+  const outcomeMsg = msg('dm_narration', outcome);
+  addMessage(session, outcomeMsg);
+
+  // Record in history
+  session.history.push({
+    sceneId: session.currentScene?.id || '',
+    sceneNumber: session.currentScene?.sceneNumber || 0,
+    sceneDescription: session.currentScene?.description || '',
+    proposal: proposal.action,
+    votes: Object.fromEntries(
+      Object.entries(proposal.votes).filter(([, v]) => v !== 'pending')
+    ) as Record<string, 'approve' | 'reject'>,
+    outcome,
+    diceRoll,
+    playerActions: session.memory.short
+      .filter(m => m.type === 'speak' && m.playerId)
+      .map(m => ({
+        playerId: m.playerId!,
+        playerName: m.playerName,
+        summary: m.content,
+      })),
+    timestamp: Date.now(),
+  });
+
+  // Clear proposal
+  session.currentProposal = null;
+
+  // Compress and advance scene
+  session.deliberation.phase = 'narrating';
+  setSession(session);
+
+  // Compress current scene to long-term memory
+  await flushToLongTerm(session);
+
+  // Generate next scene
+  const nextScene = await generateNextScene(session, outcome);
+  session.currentScene = nextScene;
+
+  const sceneMsg = msg('scene_start', nextScene.description);
+  addMessage(session, sceneMsg);
+
+  // Reset deliberation state
+  session.deliberation = {
+    ...DEFAULT_DELIBERATION,
+    phase: 'scene_presented',
+    running: true,
+  };
+
+  setSession(session);
+  broadcastSSE(sessionId, 'scene_start', { scene: nextScene });
+
+  // Continue the loop
+  const speed = session.config.speed;
+  const sceneDelay = Math.max(1000, 3000 / speed);
+  setTimeout(() => runDeliberationLoop(sessionId), sceneDelay);
+}
+
+// ─── Controls ──────────────────────────────────────────────────────
+
+export function pauseGame(sessionId: string): void {
+  const session = getSession(sessionId);
+  if (!session) return;
+  session.deliberation.running = false;
+  session.status = 'paused';
+  setSession(session);
+  broadcastSSE(sessionId, 'state_update', { status: 'paused' });
+}
+
+export function resumeGame(sessionId: string): void {
+  const session = getSession(sessionId);
+  if (!session) return;
+  session.deliberation.running = true;
+  session.status = 'active';
+  setSession(session);
+  broadcastSSE(sessionId, 'state_update', { status: 'active' });
+  runDeliberationLoop(sessionId);
+}
+
+export function setSpeed(sessionId: string, speed: number): void {
+  const session = getSession(sessionId);
+  if (!session) return;
+  session.config.speed = Math.max(0.5, Math.min(4, speed));
+  setSession(session);
+  broadcastSSE(sessionId, 'state_update', { speed: session.config.speed });
+}
+
+// ─── Utility ───────────────────────────────────────────────────────
+
+function delay(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}

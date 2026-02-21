@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import SessionForm, { SessionConfig } from '@/components/Setup/SessionForm';
 import PlayerCreator from '@/components/Setup/PlayerCreator';
 import AIPlayerCreator from '@/components/Setup/AIPlayerCreator';
-import { Player, Session } from '@/types';
+import { Player } from '@/types';
 
 type PlayerForm = 'none' | 'human' | 'ai';
 type Screen = 'landing' | 'setup' | 'load';
@@ -40,9 +40,19 @@ function playerEmoji(player: Player): string {
   return '🤖';
 }
 
+interface SessionSummary {
+  id: string;
+  name: string;
+  genre: string;
+  status: string;
+  playerCount: number;
+  sceneCount: number;
+  players: { id: string; name: string; type: string; role: string }[];
+}
+
 function LoadScreen({ onBack }: { onBack: () => void }) {
   const router = useRouter();
-  const [sessions, setSessions] = useState<Session[] | null>(null);
+  const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -97,7 +107,7 @@ function LoadScreen({ onBack }: { onBack: () => void }) {
           <div className="space-y-2">
             {sessions
               .slice()
-              .sort((a, b) => (b.history.length + b.councilLog.length) - (a.history.length + a.councilLog.length))
+              .sort((a, b) => b.sceneCount - a.sceneCount)
               .map((s) => (
                 <div key={s.id} className="relative group/card">
                   <button
@@ -129,49 +139,23 @@ function LoadScreen({ onBack }: { onBack: () => void }) {
                             className="flex flex-col items-center"
                           >
                             <div
-                              style={{
-                                width: '2rem',
-                                height: '2rem',
-                                borderRadius: '50%',
-                                background:
-                                  p.type === 'ai'
-                                    ? 'linear-gradient(135deg, #1e3a5f, #2d1b69)'
-                                    : 'linear-gradient(135deg, #1a3a1a, #2d3a1b)',
-                                border: '1.5px solid rgba(255,255,255,0.14)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '1rem',
-                              }}
+                              className={`w-8 h-8 rounded-full flex items-center justify-center text-base border border-white/15 ${
+                                p.type === 'ai'
+                                  ? 'bg-gradient-to-br from-[#1e3a5f] to-[#2d1b69]'
+                                  : 'bg-gradient-to-br from-[#1a3a1a] to-[#2d3a1b]'
+                              }`}
                             >
-                              {playerEmoji(p)}
+                              {playerEmoji(p as Player)}
                             </div>
-                            <span
-                              style={{
-                                fontSize: '0.55rem',
-                                color: 'rgba(255,255,255,0.4)',
-                                maxWidth: '2.2rem',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                                marginTop: '2px',
-                              }}
-                            >
+                            <span className="text-[0.55rem] text-white/40 max-w-[2.2rem] overflow-hidden text-ellipsis whitespace-nowrap mt-0.5">
                               {p.name}
                             </span>
                           </div>
                         ))}
                         <span className="ml-1 text-xs text-white/25">
-                          {s.history.length > 0 && `· ${s.history.length} scene${s.history.length !== 1 ? 's' : ''}`}
+                          {s.sceneCount > 0 && `· ${s.sceneCount} scene${s.sceneCount !== 1 ? 's' : ''}`}
                         </span>
                       </div>
-                    )}
-
-                    {/* Scene snippet */}
-                    {s.currentScene && (
-                      <p className="text-xs text-white/30 italic line-clamp-2">
-                        {s.currentScene.description}
-                      </p>
                     )}
                   </button>
 
