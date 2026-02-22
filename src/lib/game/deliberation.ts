@@ -272,7 +272,7 @@ async function runPlayerTurn(
   addMessage(currentSession, speechMsg);
   setSession(currentSession);
 
-  // Run validation layer (detect proposals, assess OCEAN)
+  // Run validation layer (detect proposals, assess OCEAN, generate therapist note)
   const validationResult = await validate(currentSession, [thoughtMsg, speechMsg]);
 
   // Apply OCEAN adjustments
@@ -287,6 +287,16 @@ async function runPlayerTurn(
         actionsObserved: p.actionsObserved,
       });
     }
+  }
+
+  // Store therapist note
+  if (validationResult.therapistNote) {
+    const { playerId: notePlayerId, note } = validationResult.therapistNote;
+    if (!currentSession.memory.playerNotes) currentSession.memory.playerNotes = {};
+    if (!currentSession.memory.playerNotes[notePlayerId]) {
+      currentSession.memory.playerNotes[notePlayerId] = [];
+    }
+    currentSession.memory.playerNotes[notePlayerId].push(note);
   }
 
   // If a proposal was detected, initiate voting
@@ -342,6 +352,16 @@ export async function handleHumanMessage(
       p.ocean = applyOCEANAdjustments(p.ocean, adj.adjustments, p.actionsObserved);
       p.actionsObserved++;
     }
+  }
+
+  // Store therapist note for human player
+  if (validationResult.therapistNote) {
+    const { playerId: notePlayerId, note } = validationResult.therapistNote;
+    if (!session.memory.playerNotes) session.memory.playerNotes = {};
+    if (!session.memory.playerNotes[notePlayerId]) {
+      session.memory.playerNotes[notePlayerId] = [];
+    }
+    session.memory.playerNotes[notePlayerId].push(note);
   }
 
   // Check for proposal from the human

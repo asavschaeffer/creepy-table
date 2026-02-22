@@ -150,6 +150,8 @@ export interface Memory {
   short: GameMessage[];
   /** Compressed summaries of past scenes */
   long: string[];
+  /** Therapist-style behavioral notes per player, persists across scenes */
+  playerNotes: Record<string, string[]>;
 }
 
 // ─── Deliberation State ────────────────────────────────────────────
@@ -179,6 +181,11 @@ export interface ValidationResult {
     adjustments: Partial<OceanScores>;
     reasoning: string;
   }[];
+  /** Therapist-style behavioral note about the player */
+  therapistNote?: {
+    playerId: string;
+    note: string;
+  };
   /** Should the scene end? */
   sceneEndDetected: boolean;
   sceneEndReason?: string;

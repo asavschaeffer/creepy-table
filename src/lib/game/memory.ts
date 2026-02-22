@@ -10,6 +10,7 @@ export function createMemory(): Memory {
   return {
     short: [],
     long: [],
+    playerNotes: {},
   };
 }
 
@@ -36,6 +37,19 @@ export async function flushToLongTerm(session: Session): Promise<string> {
   const sceneNumber = session.currentScene?.sceneNumber || session.history.length + 1;
   const entry = `Scene ${sceneNumber}: ${summary}`;
   session.memory.long.push(entry);
+
+  // Compress player notes — roll scene notes into one sentence, keep last ~5
+  if (!session.memory.playerNotes) session.memory.playerNotes = {};
+  for (const playerId of Object.keys(session.memory.playerNotes)) {
+    const notes = session.memory.playerNotes[playerId];
+    if (notes.length > 5) {
+      // Merge the oldest notes into one compressed entry, keep recent ones
+      const toCompress = notes.slice(0, notes.length - 4);
+      const toKeep = notes.slice(notes.length - 4);
+      const compressed = toCompress.join(' ').slice(0, 200);
+      session.memory.playerNotes[playerId] = [compressed, ...toKeep];
+    }
+  }
 
   // Clear short-term memory
   session.memory.short = [];

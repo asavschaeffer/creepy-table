@@ -19,12 +19,12 @@
       "level": 1,
       "ocean": {
         "openness": 51,
-        "conscientiousness": 52,
-        "extraversion": 52,
+        "conscientiousness": 53.98,
+        "extraversion": 53.98,
         "agreeableness": 50,
-        "neuroticism": 49
+        "neuroticism": 49.99
       },
-      "actionsObserved": 1
+      "actionsObserved": 2
     },
     {
       "id": "1b59d41d-3271-4e90-8a62-ada9d8895362",
@@ -41,13 +41,13 @@
       "maxHp": 10,
       "level": 1,
       "ocean": {
-        "openness": 50,
+        "openness": 51.949999999999996,
         "conscientiousness": 49,
-        "extraversion": 49,
-        "agreeableness": 50,
-        "neuroticism": 51
+        "extraversion": 52.92,
+        "agreeableness": 52.94,
+        "neuroticism": 51.98
       },
-      "actionsObserved": 1
+      "actionsObserved": 4
     }
   ],
   "currentScene": {
@@ -211,6 +211,86 @@
       "playerName": "Thorne Blackwood",
       "content": "\"Forty gold is a good",
       "timestamp": 1771720811757
+    },
+    {
+      "id": "msg_1771721128086_yli7w",
+      "type": "system",
+      "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+      "playerName": "Mira Ashveil",
+      "content": "[AI Error] Mira Ashveil's provider failed: Cannot read properties of undefined (reading '1b59d41d-3271-4e90-8a62-ada9d8895362')",
+      "timestamp": 1771721128086
+    },
+    {
+      "id": "msg_1771721130973_eyiwl",
+      "type": "think",
+      "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+      "playerName": "Thorne Blackwood",
+      "content": "Forty gold is a good sum, but this sudden appearance of the sister complicates things",
+      "timestamp": 1771721130973
+    },
+    {
+      "id": "msg_1771721133772_lqo6g",
+      "type": "speak",
+      "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+      "playerName": "Thorne Blackwood",
+      "content": "\"Forty gold is a good sum,\" I muse, my eyes flicking from the notice to the breathless woman, \"but it seems we have an interested party with a different kind of urgency.\"",
+      "timestamp": 1771721133772
+    },
+    {
+      "id": "msg_1771721144668_vvauz",
+      "type": "system",
+      "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+      "playerName": "Mira Ashveil",
+      "content": "[AI Error] Mira Ashveil's provider failed: Cannot read properties of undefined (reading '1b59d41d-3271-4e90-8a62-ada9d8895362')",
+      "timestamp": 1771721144668
+    },
+    {
+      "id": "msg_1771721240490_zwfky",
+      "type": "think",
+      "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+      "playerName": "Mira Ashveil",
+      "content": "*I glance sideways at Thorne — I don't know him well enough yet to read whether \"forty gold\" means he's motivated by coin or just stating facts — so I keep the margin note close for now.*\n\nI step toward the woman and lower my voice, nodding toward the back of the tavern away from the crowd. \"Edran's sister. Then you're exactly who we should be speaking to — *quietly*. Come away from the board.\"",
+      "timestamp": 1771721240490
+    },
+    {
+      "id": "msg_1771721246510_0cmrb",
+      "type": "speak",
+      "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+      "playerName": "Mira Ashveil",
+      "content": "*I keep myself angled so my body partially shields the notice from the room, and I look the woman over quickly — the mud, the hand at her ribs, the eyes that went straight to us and not to anyone else.*\n\n\"Before you say another word in the open, tell me one thing — did anyone follow you here?\"\n\n*My fingers brush the folded margin note in my sleeve, not yet decided on Thorne.*",
+      "timestamp": 1771721246510
+    },
+    {
+      "id": "msg_1771721254644_cbazb",
+      "type": "think",
+      "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+      "playerName": "Thorne Blackwood",
+      "content": "This woman's desperation is palpable,",
+      "timestamp": 1771721254644
+    },
+    {
+      "id": "msg_1771721257864_s26vx",
+      "type": "speak",
+      "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+      "playerName": "Thorne Blackwood",
+      "content": "\"This woman's desperation",
+      "timestamp": 1771721257864
+    },
+    {
+      "id": "msg_1771721266788_5gyom",
+      "type": "think",
+      "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+      "playerName": "Thorne Blackwood",
+      "content": "\"This woman's desperation is palpable",
+      "timestamp": 1771721266788
+    },
+    {
+      "id": "msg_1771721269987_86nbr",
+      "type": "speak",
+      "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+      "playerName": "Thorne Blackwood",
+      "content": "\"This woman's desperation",
+      "timestamp": 1771721269987
     }
   ],
   "currentProposal": null,
@@ -241,11 +321,99 @@
         "playerName": "Thorne Blackwood",
         "content": "\"Forty gold is a good",
         "timestamp": 1771720811757
+      },
+      {
+        "id": "msg_1771721128086_yli7w",
+        "type": "system",
+        "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+        "playerName": "Mira Ashveil",
+        "content": "[AI Error] Mira Ashveil's provider failed: Cannot read properties of undefined (reading '1b59d41d-3271-4e90-8a62-ada9d8895362')",
+        "timestamp": 1771721128086
+      },
+      {
+        "id": "msg_1771721130973_eyiwl",
+        "type": "think",
+        "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+        "playerName": "Thorne Blackwood",
+        "content": "Forty gold is a good sum, but this sudden appearance of the sister complicates things",
+        "timestamp": 1771721130973
+      },
+      {
+        "id": "msg_1771721133772_lqo6g",
+        "type": "speak",
+        "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+        "playerName": "Thorne Blackwood",
+        "content": "\"Forty gold is a good sum,\" I muse, my eyes flicking from the notice to the breathless woman, \"but it seems we have an interested party with a different kind of urgency.\"",
+        "timestamp": 1771721133772
+      },
+      {
+        "id": "msg_1771721144668_vvauz",
+        "type": "system",
+        "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+        "playerName": "Mira Ashveil",
+        "content": "[AI Error] Mira Ashveil's provider failed: Cannot read properties of undefined (reading '1b59d41d-3271-4e90-8a62-ada9d8895362')",
+        "timestamp": 1771721144668
+      },
+      {
+        "id": "msg_1771721240490_zwfky",
+        "type": "think",
+        "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+        "playerName": "Mira Ashveil",
+        "content": "*I glance sideways at Thorne — I don't know him well enough yet to read whether \"forty gold\" means he's motivated by coin or just stating facts — so I keep the margin note close for now.*\n\nI step toward the woman and lower my voice, nodding toward the back of the tavern away from the crowd. \"Edran's sister. Then you're exactly who we should be speaking to — *quietly*. Come away from the board.\"",
+        "timestamp": 1771721240490
+      },
+      {
+        "id": "msg_1771721246510_0cmrb",
+        "type": "speak",
+        "playerId": "83994282-a7d8-405e-bc45-a85be4bfa6a2",
+        "playerName": "Mira Ashveil",
+        "content": "*I keep myself angled so my body partially shields the notice from the room, and I look the woman over quickly — the mud, the hand at her ribs, the eyes that went straight to us and not to anyone else.*\n\n\"Before you say another word in the open, tell me one thing — did anyone follow you here?\"\n\n*My fingers brush the folded margin note in my sleeve, not yet decided on Thorne.*",
+        "timestamp": 1771721246510
+      },
+      {
+        "id": "msg_1771721254644_cbazb",
+        "type": "think",
+        "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+        "playerName": "Thorne Blackwood",
+        "content": "This woman's desperation is palpable,",
+        "timestamp": 1771721254644
+      },
+      {
+        "id": "msg_1771721257864_s26vx",
+        "type": "speak",
+        "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+        "playerName": "Thorne Blackwood",
+        "content": "\"This woman's desperation",
+        "timestamp": 1771721257864
+      },
+      {
+        "id": "msg_1771721266788_5gyom",
+        "type": "think",
+        "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+        "playerName": "Thorne Blackwood",
+        "content": "\"This woman's desperation is palpable",
+        "timestamp": 1771721266788
+      },
+      {
+        "id": "msg_1771721269987_86nbr",
+        "type": "speak",
+        "playerId": "1b59d41d-3271-4e90-8a62-ada9d8895362",
+        "playerName": "Thorne Blackwood",
+        "content": "\"This woman's desperation",
+        "timestamp": 1771721269987
       }
     ],
     "long": [
       "Scene 1: **Scene 1 Summary:** At the Tarnished Flagon tavern in Millhaven, Mira Ashveil and Thorne Blackwood witnessed a terrified mud-soaked boy post an urgent magistrate's notice before fleeing into the night. Mira moved quickly to read it first, succeeding on a DC 5 check (rolled 17), and discovered two things: a reward of 40 gold is offered for information on the missing Miller Edran Cowell and his household (missing 3 days, no blood, livestock untouched), and an older scorched notice warning of a beast sighted in Millhaven Wood. Critically, Mira alone noticed a fresh, shakily-written marginal warning added to the letter: *\"don't go north\"* — information the gathering crowd has not yet seen; no HP or inventory changes occurred, but the party now"
-    ]
+    ],
+    "playerNotes": {
+      "83994282-a7d8-405e-bc45-a85be4bfa6a2": [
+        "Mira demonstrates a quietly dominant interpersonal style, instinctively assuming control of the encounter through physical positioning and strategic questioning while simultaneously withholding information from her own ally — suggesting she prioritizes personal intelligence advantage over group cohesion, even within a collaborative frame."
+      ],
+      "1b59d41d-3271-4e90-8a62-ada9d8895362": [
+        "Blackwood demonstrates a pattern of selective disclosure, voicing only a fragment of their internal assessment aloud, which functions as a subtle dominance behavior—testing group reaction while withholding full judgment, positioning themselves as an observer rather than a participant."
+      ]
+    }
   },
   "world": {
     "notice_board_read": true,

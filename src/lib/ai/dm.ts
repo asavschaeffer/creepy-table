@@ -5,7 +5,7 @@ import {
   DiceRollData,
   Player,
 } from '@/types';
-import { generateText, generateJSON } from './client';
+import { generateText, generateJSON, generateWithTools, ToolDefinition } from './client';
 
 const DM_SYSTEM = `You are the Dungeon Master for a collaborative tabletop RPG. You narrate scenes, resolve actions, and keep the story engaging. You are fair, creative, and responsive to player decisions. You never break character. Keep descriptions vivid but concise (2-4 sentences unless the moment calls for more).`;
 
@@ -264,8 +264,29 @@ Compress this scene into a 2-3 sentence summary. Include: what happened, what de
 // ─── Player AI ─────────────────────────────────────────────────────
 
 /**
+ * Build the inspect_player tool for a session.
+ * Lets a player model optionally look up behavioral notes about another player.
+ */
+function buildInspectPlayerTool(session: Session): ToolDefinition {
+  return {
+    name: 'inspect_player',
+    description: 'Look up your observations about another player — how they tend to behave, what patterns you\'ve noticed.',
+    parameters: {
+      player_name: { type: 'string', description: 'The name of the player to inspect' },
+    },
+    execute: (args: Record<string, string>) => {
+      const name = args.player_name;
+      const target = session.players.find(p => p.name.toLowerCase() === name?.toLowerCase());
+      if (!target) return `No player named "${name}" in the party.`;
+      const notes = session.memory.playerNotes?.[target.id];
+      if (!notes || notes.length === 0) return `You haven't noticed any particular patterns about ${target.name} yet.`;
+      return notes.slice(-5).join(' ');
+    },
+  };
+}
+
+/**
  * Generate a player's internal thoughts (shown as thought bubble).
- * No personality is injected — the model uses its own natural voice.
  */
 export async function generatePlayerThought(
   player: Player,
@@ -284,30 +305,23 @@ export async function generatePlayerThought(
     .join('\n');
 
   const longMemory = session.memory.long.length > 0
-    ? `\nWhat I remember from before:\n${session.memory.long.slice(-3).join('\n')}`
+    ? `\nPast events:\n${session.memory.long.slice(-3).join('\n')}`
     : '';
 
-  const prompt = `You are ${player.name}, a ${player.role} in a collaborative RPG.
-HP: ${player.hp}/${player.maxHp}
-Inventory: ${player.inventory.join(', ') || 'nothing'}
+  const prompt = `You are ${player.name}, a ${player.role}.
+HP: ${player.hp}/${player.maxHp}. Inventory: ${player.inventory.join(', ') || 'nothing'}.
 ${longMemory}
 
-Current scene: ${session.currentScene?.description}
+Scene: ${session.currentScene?.description}
 
-What others have said:
 ${recentSpeech || '(silence)'}
 
-${myPrevThoughts ? `My previous thoughts:\n${myPrevThoughts}\n` : ''}
+${myPrevThoughts ? `Previous thoughts:\n${myPrevThoughts}\n` : ''}
+What are you thinking? 2-3 sentences, first person.`;
 
-What are you thinking? Consider:
-- What do you notice about the situation?
-- What are the risks and opportunities?
-- What would you want to suggest or do?
-- Do you agree or disagree with what others have said?
+  const tools = [buildInspectPlayerTool(session)];
 
-Write your internal thoughts in 2-3 sentences. First person.`;
-
-  return generateText(prompt, {
+  return generateWithTools(prompt, tools, {
     model: player.model,
     maxTokens: 200,
     temperature: 0.9,
@@ -316,7 +330,6 @@ Write your internal thoughts in 2-3 sentences. First person.`;
 
 /**
  * Generate what a player says out loud (shown as speech bubble).
- * No personality is injected — the model uses its own natural voice.
  */
 export async function generatePlayerSpeech(
   player: Player,
@@ -329,24 +342,19 @@ export async function generatePlayerSpeech(
     .map(m => `${m.playerName}: ${m.content}`)
     .join('\n');
 
-  const prompt = `You are ${player.name}, a ${player.role} in a collaborative RPG.
+  const prompt = `You are ${player.name}, a ${player.role}.
 
-Current scene: ${session.currentScene?.description}
+Scene: ${session.currentScene?.description}
 
-Discussion so far:
 ${recentSpeech || '(no one has spoken yet)'}
 
-Your private thoughts: "${currentThought}"
+Your thoughts: "${currentThought}"
 
-Say something to the group. Be direct and conversational. You can:
-- Suggest an action for the party
-- React to what someone else said
-- Ask a question
-- Propose a specific plan
+Speak to the group. 1-3 sentences.`;
 
-Keep it to 1-3 sentences. Speak naturally, as if at a table with friends.`;
+  const tools = [buildInspectPlayerTool(session)];
 
-  return generateText(prompt, {
+  return generateWithTools(prompt, tools, {
     model: player.model,
     maxTokens: 150,
     temperature: 0.9,

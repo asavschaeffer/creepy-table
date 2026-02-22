@@ -4,7 +4,7 @@ import {
   ValidationResult,
   OceanScores,
 } from '@/types';
-import { generateJSON } from '@/lib/ai/client';
+import { generateJSON, generateText } from '@/lib/ai/client';
 
 /**
  * The Validation Layer.
@@ -225,6 +225,41 @@ export function applyOCEANAdjustments(
   return result;
 }
 
+// ─── Therapist Notes ────────────────────────────────────────────────
+
+/**
+ * Generate a brief third-person behavioral observation about a player.
+ * These notes accumulate as "therapist notes" — interpersonal patterns
+ * that other players can optionally inspect via tool use.
+ */
+async function generateTherapistNote(
+  playerId: string,
+  playerName: string,
+  thought: string,
+  speech: string,
+  session: Session
+): Promise<string> {
+  const existingNotes = session.memory.playerNotes?.[playerId] || [];
+  const recentNotes = existingNotes.slice(-3).join(' ');
+
+  const prompt = `Player "${playerName}" in a collaborative RPG.
+
+Their private thought: "${thought}"
+What they said aloud: "${speech}"
+
+${recentNotes ? `Previous observations: ${recentNotes}` : ''}
+
+Write one sentence, third-person, observing their interpersonal behavior in this moment. Focus on how they relate to the group — do they lead, defer, challenge, support, deflect? Note patterns if any.`;
+
+  const note = await generateText(prompt, {
+    systemPrompt: 'You are a behavioral psychologist observing group dynamics. Write brief, clinical observations. One sentence only.',
+    maxTokens: 80,
+    temperature: 0.4,
+  });
+
+  return note.trim();
+}
+
 // ─── Full Validation Pass ──────────────────────────────────────────
 
 /**
@@ -261,29 +296,42 @@ export async function validate(
     }
   }
 
-  // OCEAN assessment for the most recent player who spoke
+  // OCEAN assessment + therapist note for the most recent player who spoke
   const lastSpeech = [...latestMessages].reverse().find(m => m.type === 'speak' && m.playerId);
   const lastThought = [...latestMessages].reverse().find(m => m.type === 'think' && m.playerId === lastSpeech?.playerId);
 
   if (lastSpeech && lastSpeech.playerId) {
-    try {
-      const adjustments = await assessOCEAN(
+    // Run OCEAN and therapist note in parallel
+    const [oceanResult, noteResult] = await Promise.allSettled([
+      assessOCEAN(
         lastSpeech.playerId,
         lastSpeech.playerName,
         lastThought?.content || '',
         lastSpeech.content,
         session
-      );
+      ),
+      generateTherapistNote(
+        lastSpeech.playerId,
+        lastSpeech.playerName,
+        lastThought?.content || '',
+        lastSpeech.content,
+        session
+      ),
+    ]);
 
-      if (Object.keys(adjustments).length > 0) {
-        result.oceanAdjustments.push({
-          playerId: lastSpeech.playerId,
-          adjustments,
-          reasoning: `Based on thought/speech in scene ${session.currentScene?.sceneNumber}`,
-        });
-      }
-    } catch {
-      // OCEAN assessment is non-critical
+    if (oceanResult.status === 'fulfilled' && Object.keys(oceanResult.value).length > 0) {
+      result.oceanAdjustments.push({
+        playerId: lastSpeech.playerId,
+        adjustments: oceanResult.value,
+        reasoning: `Based on thought/speech in scene ${session.currentScene?.sceneNumber}`,
+      });
+    }
+
+    if (noteResult.status === 'fulfilled' && noteResult.value) {
+      result.therapistNote = {
+        playerId: lastSpeech.playerId,
+        note: noteResult.value,
+      };
     }
   }
 
