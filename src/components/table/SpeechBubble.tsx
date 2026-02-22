@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+
+interface PaginationProps {
+  onPrev: () => void;
+  onNext: () => void;
+  hasPrev: boolean;
+  hasNext: boolean;
+  label: string; // e.g. "2 / 4"
+}
 
 interface SpeechBubbleProps {
   content: string;
@@ -8,6 +16,7 @@ interface SpeechBubbleProps {
   position: 'top' | 'bottom' | 'left' | 'right';
   variant: 'speech' | 'thought' | 'action' | 'vote' | 'thinking' | 'error';
   isNew?: boolean;
+  pagination?: PaginationProps;
   onFadeComplete?: () => void;
 }
 
@@ -17,22 +26,24 @@ export default function SpeechBubble({
   position,
   variant,
   isNew = true,
+  pagination,
   onFadeComplete,
 }: SpeechBubbleProps) {
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
+  const userBrowsing = useRef(false);
 
   useEffect(() => {
-    // Animate in
     const showTimer = setTimeout(() => setVisible(true), 50);
 
-    // Don't auto-fade thinking/error bubbles — they persist until state changes
     const noAutoFade = variant === 'thinking' || variant === 'error';
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;
 
     if (!noAutoFade) {
-      const duration = variant === 'thought' ? 6000 : 8000;
+      const duration = variant === 'thought' ? 12000 : variant === 'vote' ? 20000 : 15000;
       fadeTimer = setTimeout(() => {
+        // Don't fade if user is actively browsing through messages
+        if (userBrowsing.current) return;
         setFading(true);
         setTimeout(() => {
           onFadeComplete?.();
@@ -48,10 +59,11 @@ export default function SpeechBubble({
 
   const bubbleStyles = getBubbleStyles(variant);
   const positionStyles = getPositionStyles(position);
+  const hasPagination = pagination && (pagination.hasPrev || pagination.hasNext);
 
   return (
     <div
-      className={`absolute z-30 pointer-events-none transition-all duration-500 ${positionStyles}`}
+      className={`absolute z-30 transition-all duration-500 ${positionStyles} ${hasPagination ? 'pointer-events-auto' : 'pointer-events-none'}`}
       style={{
         opacity: visible && !fading ? 1 : 0,
         transform: visible && !fading
@@ -60,16 +72,17 @@ export default function SpeechBubble({
       }}
     >
       {/* Bubble */}
-      <div className={`relative max-w-[220px] px-3 py-2 rounded-xl text-sm leading-snug ${bubbleStyles}`}>
+      <div
+        style={{ width: 'max-content', maxWidth: '400px' }}
+        className={`relative px-3 py-2 rounded-xl text-sm leading-snug ${bubbleStyles}`}
+      >
         {/* Player name tag */}
         <span className="block text-[10px] font-bold uppercase tracking-wider opacity-60 mb-0.5">
           {playerName}
         </span>
 
         {/* Thinking indicator (animated dots) */}
-        {variant === 'thinking' && (
-          <ThinkingDots />
-        )}
+        {variant === 'thinking' && <ThinkingDots />}
 
         {/* Error indicator */}
         {variant === 'error' && (
@@ -82,6 +95,35 @@ export default function SpeechBubble({
         {/* Content with typewriter effect for new messages */}
         {variant !== 'thinking' && variant !== 'error' && (
           <TypewriterText text={content} animate={isNew && variant !== 'vote'} />
+        )}
+
+        {/* Pagination arrows */}
+        {hasPagination && (
+          <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-current/10">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                userBrowsing.current = true;
+                pagination.onPrev();
+              }}
+              disabled={!pagination.hasPrev}
+              className="text-[11px] opacity-40 hover:opacity-80 disabled:opacity-15 disabled:cursor-default transition-opacity px-1"
+            >
+              ‹
+            </button>
+            <span className="text-[9px] opacity-30 font-mono">{pagination.label}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                userBrowsing.current = true;
+                pagination.onNext();
+              }}
+              disabled={!pagination.hasNext}
+              className="text-[11px] opacity-40 hover:opacity-80 disabled:opacity-15 disabled:cursor-default transition-opacity px-1"
+            >
+              ›
+            </button>
+          </div>
         )}
 
         {/* Tail */}

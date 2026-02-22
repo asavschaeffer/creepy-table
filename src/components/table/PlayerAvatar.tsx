@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import { Player, GameMessage, DeliberationState, PlayerStatus } from '@/types';
 import SpeechBubble from './SpeechBubble';
 
@@ -8,9 +9,7 @@ interface PlayerAvatarProps {
   position: { x: number; y: number };
   isActive: boolean;
   currentStep: DeliberationState['currentStep'];
-  latestThought: GameMessage | null;
-  latestSpeech: GameMessage | null;
-  latestVote: GameMessage | null;
+  recentMessages: GameMessage[];
   voteStatus?: 'approve' | 'reject' | 'pending';
   playerStatus?: PlayerStatus;
   recentlyAssessed?: boolean;
@@ -24,16 +23,24 @@ const ROLE_EMOJIS: Record<string, string> = {
 };
 
 function getEmoji(role: string): string {
-  const key = role.toLowerCase();
-  return ROLE_EMOJIS[key] || '🎭';
+  return ROLE_EMOJIS[role.toLowerCase()] || '🎭';
 }
 
 function getBubblePosition(x: number, y: number): 'top' | 'bottom' | 'left' | 'right' {
-  // Position bubble away from center of table
   if (y < 35) return 'top';
   if (y > 65) return 'bottom';
   if (x < 35) return 'left';
   return 'right';
+}
+
+function msgVariant(type: string): 'thought' | 'speech' | 'vote' | 'action' {
+  switch (type) {
+    case 'think': return 'thought';
+    case 'speak': return 'speech';
+    case 'vote': return 'vote';
+    case 'propose': return 'action';
+    default: return 'speech';
+  }
 }
 
 export default function PlayerAvatar({
@@ -41,25 +48,44 @@ export default function PlayerAvatar({
   position,
   isActive,
   currentStep,
-  latestThought,
-  latestSpeech,
-  latestVote,
+  recentMessages,
   voteStatus,
   playerStatus,
   recentlyAssessed,
   onClick,
 }: PlayerAvatarProps) {
   const bubblePos = getBubblePosition(position.x, position.y);
-
-  const isThinking = isActive && currentStep === 'thinking';
-  const isSpeaking = isActive && currentStep === 'speaking';
   const isPassed = playerStatus?.status === 'passed';
 
-  // Determine if we should show the loading thought bubble
-  const showThinkingBubble = playerStatus?.status === 'thinking' && !latestThought;
+  const showThinkingBubble = playerStatus?.status === 'thinking';
   const showErrorBubble = playerStatus?.status === 'error';
-  // Don't show loading bubble if we already have a real thought/speech
-  const showLoadingIndicator = showThinkingBubble && !latestSpeech && !latestVote;
+
+  // ─── Pagination state ───────────────────────────────────────────
+  // viewIndex tracks which message (0 = oldest, length-1 = newest) is shown.
+  // Default: show the newest message. Auto-advance when new messages arrive.
+  const [viewIndex, setViewIndex] = useState(recentMessages.length - 1);
+  const prevLenRef = useRef(recentMessages.length);
+
+  useEffect(() => {
+    // Auto-advance to newest when a new message arrives
+    if (recentMessages.length > prevLenRef.current) {
+      setViewIndex(recentMessages.length - 1);
+    }
+    // Clamp if messages expired
+    if (viewIndex >= recentMessages.length) {
+      setViewIndex(Math.max(0, recentMessages.length - 1));
+    }
+    prevLenRef.current = recentMessages.length;
+  }, [recentMessages.length, viewIndex]);
+
+  const currentMsg = recentMessages[viewIndex] ?? null;
+  const hasMultiple = recentMessages.length > 1;
+
+  // Don't show content bubble when we only have the thinking/error overlay active
+  // and no actual content messages yet
+  const showContentBubble = currentMsg && !showErrorBubble;
+  // Show thinking dots only if no content messages yet
+  const showThinkingDots = showThinkingBubble && recentMessages.length === 0 && !showErrorBubble;
 
   return (
     <div
@@ -71,7 +97,7 @@ export default function PlayerAvatar({
         zIndex: isActive ? 20 : 10,
       }}
     >
-      {/* Passed bubble - shown briefly when player decides not to speak */}
+      {/* Passed bubble */}
       {isPassed && (
         <SpeechBubble
           content={playerStatus?.passedReason || '...'}
@@ -81,7 +107,7 @@ export default function PlayerAvatar({
         />
       )}
 
-      {/* Error bubble - shown when provider fails */}
+      {/* Error bubble */}
       {showErrorBubble && (
         <SpeechBubble
           content={playerStatus?.error || 'Provider failed'}
@@ -91,8 +117,8 @@ export default function PlayerAvatar({
         />
       )}
 
-      {/* Loading thought bubble - shown while AI is reasoning */}
-      {showLoadingIndicator && !showErrorBubble && (
+      {/* Thinking dots (only before any real messages arrive) */}
+      {showThinkingDots && (
         <SpeechBubble
           content=""
           playerName={player.name}
@@ -101,33 +127,22 @@ export default function PlayerAvatar({
         />
       )}
 
-      {/* Thought bubble */}
-      {latestThought && !showErrorBubble && (
+      {/* Main content bubble — paginated across all recent messages */}
+      {showContentBubble && (
         <SpeechBubble
-          content={latestThought.content}
+          key={currentMsg.id}
+          content={currentMsg.content}
           playerName={player.name}
           position={bubblePos}
-          variant="thought"
-        />
-      )}
-
-      {/* Speech bubble */}
-      {latestSpeech && !latestVote && !showErrorBubble && (
-        <SpeechBubble
-          content={latestSpeech.content}
-          playerName={player.name}
-          position={bubblePos === 'top' ? 'left' : bubblePos === 'bottom' ? 'right' : bubblePos}
-          variant="speech"
-        />
-      )}
-
-      {/* Vote bubble */}
-      {latestVote && !showErrorBubble && (
-        <SpeechBubble
-          content={latestVote.content}
-          playerName={player.name}
-          position={bubblePos}
-          variant="vote"
+          variant={msgVariant(currentMsg.type)}
+          isNew={viewIndex === recentMessages.length - 1}
+          pagination={hasMultiple ? {
+            onPrev: () => setViewIndex(i => Math.max(0, i - 1)),
+            onNext: () => setViewIndex(i => Math.min(recentMessages.length - 1, i + 1)),
+            hasPrev: viewIndex > 0,
+            hasNext: viewIndex < recentMessages.length - 1,
+            label: `${viewIndex + 1} / ${recentMessages.length}`,
+          } : undefined}
         />
       )}
 
@@ -150,25 +165,15 @@ export default function PlayerAvatar({
       >
         <span>{getEmoji(player.role)}</span>
 
-        {/* Activity indicator */}
-        {isThinking && (
-          <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center animate-pulse">
-            <span className="text-[10px]">💭</span>
-          </div>
-        )}
-        {isSpeaking && (
-          <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-green-400 flex items-center justify-center animate-pulse">
-            <span className="text-[10px]">💬</span>
-          </div>
-        )}
-        {isPassed && !isThinking && !isSpeaking && (
+        {/* Passed indicator */}
+        {isPassed && (
           <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
             <span className="text-[10px]">—</span>
           </div>
         )}
 
         {/* OCEAN assessment indicator */}
-        {recentlyAssessed && !isThinking && !isSpeaking && (
+        {recentlyAssessed && !isPassed && (
           <div className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center animate-pulse">
             <span className="text-[10px]">🔮</span>
           </div>

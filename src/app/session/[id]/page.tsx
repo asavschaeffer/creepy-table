@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { Session, Player, GameMessage, DiceRollData, PlayerStatus } from '@/types';
-import Table from '@/components/Table';
+import Table, { PhaseIndicator } from '@/components/Table';
 import Sidebar from '@/components/Sidebar';
 import PlayerInfoSidebar from '@/components/PlayerInfoSidebar';
 import AddPlayerModal from '@/components/AddPlayerModal';
@@ -436,6 +436,13 @@ export default function SessionPage() {
           }`} />
         </div>
       </header>
+
+      {/* Phase indicator — pinned below header */}
+      {started && (
+        <div className="flex justify-center py-1.5 bg-black/10">
+          <PhaseIndicator deliberation={session.deliberation} players={session.players} />
+        </div>
+      )}
 
       {/* Main content */}
       <div className="flex-1 flex overflow-hidden relative">

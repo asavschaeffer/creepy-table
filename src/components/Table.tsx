@@ -32,28 +32,20 @@ function getPlayerPosition(index: number, total: number): { x: number; y: number
 }
 
 /**
- * Get the latest bubble messages for a player.
- * Only returns messages from the last 15 seconds to avoid stale bubbles.
+ * Get recent messages for a player within the time window.
+ * Returns all bubble-worthy messages sorted oldest→newest.
  */
-function getLatestBubbles(
+const BUBBLE_TYPES = new Set(['think', 'speak', 'vote', 'propose']);
+
+function getRecentMessages(
   messages: GameMessage[],
   playerId: string,
-  maxAge = 15000
-): {
-  thought: GameMessage | null;
-  speech: GameMessage | null;
-  vote: GameMessage | null;
-} {
+  maxAge = 25000,
+): GameMessage[] {
   const now = Date.now();
-  const recent = messages.filter(
-    m => m.playerId === playerId && now - m.timestamp < maxAge
+  return messages.filter(
+    m => m.playerId === playerId && BUBBLE_TYPES.has(m.type) && now - m.timestamp < maxAge,
   );
-
-  const thought = [...recent].reverse().find(m => m.type === 'think') || null;
-  const speech = [...recent].reverse().find(m => m.type === 'speak') || null;
-  const vote = [...recent].reverse().find(m => m.type === 'vote') || null;
-
-  return { thought, speech, vote };
 }
 
 export default function Table({
@@ -73,11 +65,6 @@ export default function Table({
 
   return (
     <div className="relative w-full max-w-xl mx-auto">
-      {/* Phase indicator - above the table */}
-      <div className="flex justify-center mb-2 z-30 relative">
-        <PhaseIndicator deliberation={deliberation} players={players} />
-      </div>
-
       <div className="relative">
         <TableSurface genre={session.genre}>
           {/* Dice roll animation */}
@@ -93,7 +80,7 @@ export default function Table({
         {/* Players positioned around the table */}
         {players.map((player, i) => {
           const position = getPlayerPosition(i, totalSeats);
-          const bubbles = getLatestBubbles(messages, player.id);
+          const recent = getRecentMessages(messages, player.id);
           const voteStatus = session.currentProposal?.votes[player.id];
 
           return (
@@ -103,9 +90,7 @@ export default function Table({
               position={position}
               isActive={player.id === activePlayerId}
               currentStep={player.id === activePlayerId ? deliberation.currentStep : 'waiting'}
-              latestThought={bubbles.thought}
-              latestSpeech={bubbles.speech}
-              latestVote={bubbles.vote}
+              recentMessages={recent}
               voteStatus={voteStatus}
               playerStatus={playerStatuses[player.id]}
               recentlyAssessed={!!recentOceanUpdates[player.id]}
@@ -126,7 +111,7 @@ export default function Table({
 
 // ─── Phase Indicator ───────────────────────────────────────────────
 
-function PhaseIndicator({
+export function PhaseIndicator({
   deliberation,
   players,
 }: {

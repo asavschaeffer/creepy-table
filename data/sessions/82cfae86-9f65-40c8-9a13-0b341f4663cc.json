@@ -27,13 +27,13 @@
       "maxHp": 10,
       "level": 1,
       "ocean": {
-        "openness": 51.01,
-        "conscientiousness": 50.099999999999994,
-        "extraversion": 54.940000000000005,
-        "agreeableness": 55.65,
-        "neuroticism": 51.809999999999995
+        "openness": 51.91,
+        "conscientiousness": 48.35999999999999,
+        "extraversion": 56.72,
+        "agreeableness": 57.449999999999996,
+        "neuroticism": 53.55
       },
-      "actionsObserved": 10
+      "actionsObserved": 14
     },
     {
       "id": "b1f4a598-a055-418d-b5de-29664c52f101",
@@ -60,12 +60,12 @@
       "level": 1,
       "ocean": {
         "openness": 50,
-        "conscientiousness": 49,
-        "extraversion": 50.01,
+        "conscientiousness": 45.13,
+        "extraversion": 49.05,
         "agreeableness": 50.98,
-        "neuroticism": 50.01
+        "neuroticism": 54.839999999999996
       },
-      "actionsObserved": 2
+      "actionsObserved": 5
     },
     {
       "id": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
@@ -92,10 +92,10 @@
     }
   ],
   "currentScene": {
-    "id": "scene_1771719145699",
-    "description": "# The Tarnished Flagon — The Back Room\n\nDorin closes his notebook and sets it flat on the table with a quiet, deliberate *snap* — not aggressive, but final. \"You said three others since the last new moon,\" he says, looking at Calder directly. \"Where are they now? Not where they disappeared — where are they *now*? Because if this congregation takes people and keeps them, Maren and your sister may still be alive, and that changes everything about how we move.\" It's the right question and everyone in the room knows it; even Calder's stillness shifts slightly, the way a locked door shifts when someone finds the right key and hasn't quite turned it yet.\n\n---\n\n**The lamp gutters once as the silence stretches. Calder's hand rests on the coin.**\n\n- 🕯️ **Wait him out** — hold the silence and let the weight of the question do the work\n- 🧪 **Dorin sweetens the offer** — share the healing salve or another resource as a gesture of good faith\n- 🎵 **Lyra tries a different angle** — appeal not to reason but to what he owes his sister\n- ⚔️ **Asa cuts through it** — point out that whatever Calder decides, you're going into the Greywood at dawn and he knows it",
-    "timestamp": 1771719145699,
-    "sceneNumber": 6
+    "id": "scene_1771720262043",
+    "description": "# The Tarnished Flagon — The Back Room\n\nLyra sets her notebook down slowly and leans forward, elbows on the table, voice dropping to something quieter than persuasion — closer to truth. \"Then don't do it for reason,\" she says. \"Do it for Senna. She mapped the edge of that forest alone because she needed to *know* — and you've spent eight months alone because you needed to *find her*. We're not asking you to trust reason, Calder. We're asking you to stop carrying that alone.\" The coin doesn't move, but his hand does — just slightly, fingers curling away from it as though the metal has grown warm, and the silence that follows is a different kind of silence than before.\n\n---\n\n**The lamp steadies. Calder's eyes drop to the coin, then back to Lyra.**\n\n- 🤝 **Hold the moment** — let Lyra's words land and wait for Calder to speak first\n- 📖 **Lyra shows him the notebook** — share the disappearance pattern, treating him as a partner rather than a source\n- 🌲 **Dorin pivots to logistics** — outline the plan for the eastern edge at dawn, making space for Calder without asking permission\n- 🕯️ **Asa names it plainly** — \"You already decided. You approached *us* tonight.\"",
+    "timestamp": 1771720262043,
+    "sceneNumber": 7
   },
   "history": [
     {
@@ -286,6 +286,33 @@
         }
       ],
       "timestamp": 1771719132061
+    },
+    {
+      "sceneId": "scene_1771719145699",
+      "sceneNumber": 6,
+      "sceneDescription": "# The Tarnished Flagon — The Back Room\n\nDorin closes his notebook and sets it flat on the table with a quiet, deliberate *snap* — not aggressive, but final. \"You said three others since the last new moon,\" he says, looking at Calder directly. \"Where are they now? Not where they disappeared — where are they *now*? Because if this congregation takes people and keeps them, Maren and your sister may still be alive, and that changes everything about how we move.\" It's the right question and everyone in the room knows it; even Calder's stillness shifts slightly, the way a locked door shifts when someone finds the right key and hasn't quite turned it yet.\n\n---\n\n**The lamp gutters once as the silence stretches. Calder's hand rests on the coin.**\n\n- 🕯️ **Wait him out** — hold the silence and let the weight of the question do the work\n- 🧪 **Dorin sweetens the offer** — share the healing salve or another resource as a gesture of good faith\n- 🎵 **Lyra tries a different angle** — appeal not to reason but to what he owes his sister\n- ⚔️ **Asa cuts through it** — point out that whatever Calder decides, you're going into the Greywood at dawn and he knows it",
+      "proposal": "Appeal to reason with Calder",
+      "votes": {
+        "50160821-291c-4329-b0ca-465416dd837e": "approve",
+        "b1f4a598-a055-418d-b5de-29664c52f101": "reject",
+        "10c381fe-ec05-4b0b-805c-f6a2e21c16df": "approve"
+      },
+      "outcome": "Asa's words come out measured and logical — the right argument, maybe, for a different man in a different room. But Calder has heard reason before; you can see it in the way his jaw sets, the way his thumb moves once across the face of the coin like he's polishing something that won't come clean. \"Reason,\" he says quietly, and the word lands like a stone dropped into still water. \"Reason told me to report it to the garrison. Reason told me to wait.\" His eyes don't move from Asa's, and the coin goes still. \"I'm done with reason.\"",
+      "diceRoll": {
+        "kind": "dice_roll",
+        "dc": 12,
+        "roll": 7,
+        "total": 7,
+        "success": false
+      },
+      "playerActions": [
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "lets try and appeal to reason"
+        }
+      ],
+      "timestamp": 1771720249453
     }
   ],
   "messages": [
@@ -966,6 +993,174 @@
       "playerName": "DM",
       "content": "# The Tarnished Flagon — The Back Room\n\nDorin closes his notebook and sets it flat on the table with a quiet, deliberate *snap* — not aggressive, but final. \"You said three others since the last new moon,\" he says, looking at Calder directly. \"Where are they now? Not where they disappeared — where are they *now*? Because if this congregation takes people and keeps them, Maren and your sister may still be alive, and that changes everything about how we move.\" It's the right question and everyone in the room knows it; even Calder's stillness shifts slightly, the way a locked door shifts when someone finds the right key and hasn't quite turned it yet.\n\n---\n\n**The lamp gutters once as the silence stretches. Calder's hand rests on the coin.**\n\n- 🕯️ **Wait him out** — hold the silence and let the weight of the question do the work\n- 🧪 **Dorin sweetens the offer** — share the healing salve or another resource as a gesture of good faith\n- 🎵 **Lyra tries a different angle** — appeal not to reason but to what he owes his sister\n- ⚔️ **Asa cuts through it** — point out that whatever Calder decides, you're going into the Greywood at dawn and he knows it",
       "timestamp": 1771719145699
+    },
+    {
+      "id": "msg_1771720226683_1p7tb",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "lets try and appeal to reason",
+      "timestamp": 1771720226683
+    },
+    {
+      "id": "msg_1771720228674_2n4hs",
+      "type": "propose",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "Asa proposes: \"Appeal to reason with Calder\"",
+      "metadata": {
+        "kind": "proposal",
+        "proposalId": "prop_1771720228674",
+        "action": "Appeal to reason with Calder"
+      },
+      "timestamp": 1771720228674
+    },
+    {
+      "id": "msg_1771720230976_fspqs",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "This silence is heavy, full of unspoken",
+      "timestamp": 1771720230976
+    },
+    {
+      "id": "msg_1771720231962_k4pfi",
+      "type": "vote",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Lyra votes: REJECT — REJECT. Asa",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771720228674",
+        "vote": "reject",
+        "reasoning": "REJECT. Asa"
+      },
+      "timestamp": 1771720231962
+    },
+    {
+      "id": "msg_1771720237146_yukmg",
+      "type": "think",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "Calder isn't unmoved by the question — that shift in his stillness tells me the information about survivors is something he's *sat with*, probably alone, for months. Sweetening the offer with the salve feels transactional and cheap right now; what he needs is to believe we're competent enough that joining us doesn't feel like a liability. I agree with Asa that reason is the lever here — specifically the logic that eight months of solo work hasn't gotten his sister back, and two days from now that math gets permanent.",
+      "timestamp": 1771720237146
+    },
+    {
+      "id": "msg_1771720239429_07892",
+      "type": "vote",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "Dorin votes: APPROVE — Appealing to reason is entirely consistent with the moment — Dorin has already laid out the logical stakes clearly, and pressing Calder with calm, rational argument is well within the party's capabilities and carries minimal risk compared to more aggressive approaches.",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771720228674",
+        "vote": "approve",
+        "reasoning": "Appealing to reason is entirely consistent with the moment — Dorin has already laid out the logical stakes clearly, and pressing Calder with calm, rational argument is well within the party's capabilities and carries minimal risk compared to more aggressive approaches."
+      },
+      "timestamp": 1771720239429
+    },
+    {
+      "id": "msg_1771720249452_sv3vk",
+      "type": "dice_roll",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "Asa rolls: 7 (d20) = 7 vs DC 12 — FAILURE!",
+      "metadata": {
+        "kind": "dice_roll",
+        "dc": 12,
+        "roll": 7,
+        "total": 7,
+        "success": false
+      },
+      "timestamp": 1771720249452
+    },
+    {
+      "id": "msg_1771720249452_xhxcy",
+      "type": "dm_narration",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "Asa's words come out measured and logical — the right argument, maybe, for a different man in a different room. But Calder has heard reason before; you can see it in the way his jaw sets, the way his thumb moves once across the face of the coin like he's polishing something that won't come clean. \"Reason,\" he says quietly, and the word lands like a stone dropped into still water. \"Reason told me to report it to the garrison. Reason told me to wait.\" His eyes don't move from Asa's, and the coin goes still. \"I'm done with reason.\"",
+      "timestamp": 1771720249452
+    },
+    {
+      "id": "msg_1771720262043_2gzii",
+      "type": "scene_start",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "# The Tarnished Flagon — The Back Room\n\nLyra sets her notebook down slowly and leans forward, elbows on the table, voice dropping to something quieter than persuasion — closer to truth. \"Then don't do it for reason,\" she says. \"Do it for Senna. She mapped the edge of that forest alone because she needed to *know* — and you've spent eight months alone because you needed to *find her*. We're not asking you to trust reason, Calder. We're asking you to stop carrying that alone.\" The coin doesn't move, but his hand does — just slightly, fingers curling away from it as though the metal has grown warm, and the silence that follows is a different kind of silence than before.\n\n---\n\n**The lamp steadies. Calder's eyes drop to the coin, then back to Lyra.**\n\n- 🤝 **Hold the moment** — let Lyra's words land and wait for Calder to speak first\n- 📖 **Lyra shows him the notebook** — share the disappearance pattern, treating him as a partner rather than a source\n- 🌲 **Dorin pivots to logistics** — outline the plan for the eastern edge at dawn, making space for Calder without asking permission\n- 🕯️ **Asa names it plainly** — \"You already decided. You approached *us* tonight.\"",
+      "timestamp": 1771720262043
+    },
+    {
+      "id": "msg_1771720371069_66zer",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "huh?",
+      "timestamp": 1771720371069
+    },
+    {
+      "id": "msg_1771720376525_rtuk9",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "My words hung in the air",
+      "timestamp": 1771720376525
+    },
+    {
+      "id": "msg_1771720379509_3gcls",
+      "type": "speak",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Okay, my words hung in",
+      "timestamp": 1771720379509
+    },
+    {
+      "id": "msg_1771720581164_gmt0m",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "what ?",
+      "timestamp": 1771720581164
+    },
+    {
+      "id": "msg_1771720588470_q8fje",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "My words just landed with an impact",
+      "timestamp": 1771720588470
+    },
+    {
+      "id": "msg_1771720591563_9443j",
+      "type": "speak",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Okay, my words hung",
+      "timestamp": 1771720591563
+    },
+    {
+      "id": "msg_1771720664748_fhf94",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "your words hang?",
+      "timestamp": 1771720664748
+    },
+    {
+      "id": "msg_1771720671064_snqsz",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "My words hung in the air, a",
+      "timestamp": 1771720671064
+    },
+    {
+      "id": "msg_1771720673995_0h51q",
+      "type": "speak",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "My words hung in the",
+      "timestamp": 1771720673995
     }
   ],
   "currentProposal": null,
@@ -974,12 +1169,84 @@
   "memory": {
     "short": [
       {
-        "id": "msg_1771719145699_q15ra",
+        "id": "msg_1771720262043_2gzii",
         "type": "scene_start",
         "playerId": null,
         "playerName": "DM",
-        "content": "# The Tarnished Flagon — The Back Room\n\nDorin closes his notebook and sets it flat on the table with a quiet, deliberate *snap* — not aggressive, but final. \"You said three others since the last new moon,\" he says, looking at Calder directly. \"Where are they now? Not where they disappeared — where are they *now*? Because if this congregation takes people and keeps them, Maren and your sister may still be alive, and that changes everything about how we move.\" It's the right question and everyone in the room knows it; even Calder's stillness shifts slightly, the way a locked door shifts when someone finds the right key and hasn't quite turned it yet.\n\n---\n\n**The lamp gutters once as the silence stretches. Calder's hand rests on the coin.**\n\n- 🕯️ **Wait him out** — hold the silence and let the weight of the question do the work\n- 🧪 **Dorin sweetens the offer** — share the healing salve or another resource as a gesture of good faith\n- 🎵 **Lyra tries a different angle** — appeal not to reason but to what he owes his sister\n- ⚔️ **Asa cuts through it** — point out that whatever Calder decides, you're going into the Greywood at dawn and he knows it",
-        "timestamp": 1771719145699
+        "content": "# The Tarnished Flagon — The Back Room\n\nLyra sets her notebook down slowly and leans forward, elbows on the table, voice dropping to something quieter than persuasion — closer to truth. \"Then don't do it for reason,\" she says. \"Do it for Senna. She mapped the edge of that forest alone because she needed to *know* — and you've spent eight months alone because you needed to *find her*. We're not asking you to trust reason, Calder. We're asking you to stop carrying that alone.\" The coin doesn't move, but his hand does — just slightly, fingers curling away from it as though the metal has grown warm, and the silence that follows is a different kind of silence than before.\n\n---\n\n**The lamp steadies. Calder's eyes drop to the coin, then back to Lyra.**\n\n- 🤝 **Hold the moment** — let Lyra's words land and wait for Calder to speak first\n- 📖 **Lyra shows him the notebook** — share the disappearance pattern, treating him as a partner rather than a source\n- 🌲 **Dorin pivots to logistics** — outline the plan for the eastern edge at dawn, making space for Calder without asking permission\n- 🕯️ **Asa names it plainly** — \"You already decided. You approached *us* tonight.\"",
+        "timestamp": 1771720262043
+      },
+      {
+        "id": "msg_1771720371069_66zer",
+        "type": "speak",
+        "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+        "playerName": "Asa",
+        "content": "huh?",
+        "timestamp": 1771720371069
+      },
+      {
+        "id": "msg_1771720376525_rtuk9",
+        "type": "think",
+        "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+        "playerName": "Lyra",
+        "content": "My words hung in the air",
+        "timestamp": 1771720376525
+      },
+      {
+        "id": "msg_1771720379509_3gcls",
+        "type": "speak",
+        "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+        "playerName": "Lyra",
+        "content": "Okay, my words hung in",
+        "timestamp": 1771720379509
+      },
+      {
+        "id": "msg_1771720581164_gmt0m",
+        "type": "speak",
+        "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+        "playerName": "Asa",
+        "content": "what ?",
+        "timestamp": 1771720581164
+      },
+      {
+        "id": "msg_1771720588470_q8fje",
+        "type": "think",
+        "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+        "playerName": "Lyra",
+        "content": "My words just landed with an impact",
+        "timestamp": 1771720588470
+      },
+      {
+        "id": "msg_1771720591563_9443j",
+        "type": "speak",
+        "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+        "playerName": "Lyra",
+        "content": "Okay, my words hung",
+        "timestamp": 1771720591563
+      },
+      {
+        "id": "msg_1771720664748_fhf94",
+        "type": "speak",
+        "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+        "playerName": "Asa",
+        "content": "your words hang?",
+        "timestamp": 1771720664748
+      },
+      {
+        "id": "msg_1771720671064_snqsz",
+        "type": "think",
+        "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+        "playerName": "Lyra",
+        "content": "My words hung in the air, a",
+        "timestamp": 1771720671064
+      },
+      {
+        "id": "msg_1771720673995_0h51q",
+        "type": "speak",
+        "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+        "playerName": "Lyra",
+        "content": "My words hung in the",
+        "timestamp": 1771720673995
       }
     ],
     "long": [
@@ -987,7 +1254,8 @@
       "Scene 2: **Scene 2 Summary — The Tarnished Flagon: The Figure Speaks**\n\nA hooded stranger approached the party and revealed that three others had vanished into the Greywood since the last new moon, placing a coin stamped with an unrecognized stag sigil on the table as an implicit offer of alliance. The party rejected Asa's impulsive suggestion to attack him and instead followed Dorin's lead in demanding he explain the sigil and what he witnessed — but Dorin's Insight/Lore roll failed (12 vs DC 15), and the stranger deflected both questions, pocketing the coin and citing the crowded room as reason to withhold details. The stranger remains an unknown quantity: clearly informed and organized, likely answering to some larger faction, but unwilling to speak openly — the party has neither gained his trust nor lost it, and the conversation is unresolved.",
       "Scene 3: **Scene 3 Summary:** The party followed the scarred stranger into a private back room, where he revealed a clear pattern to the Greywood disappearances — always at the forest's eastern edge, near water, within three days of a new moon — with the next new moon only two days away. The group voted to have Dorin examine the sigil-marked coin before pressing the stranger further; he rolled a 10 against DC 15 and failed, determining only that the coin is unusually old and the sigil belongs to a deliberately obscured tradition, but unable to identify its specific origin. No HP or inventory changes occurred; the party now operates under a hard two-day deadline and knows the disappearances follow a ritualistic pattern suggesting something more than a simple predator.",
       "Scene 4: **Scene 4 Summary:** In the back room of the Tarnished Flagon, the stranger identified himself as Calder and revealed that the coin's sigil belongs to the Hollow Court — a supposedly extinct scholarly order that studied the Greywood before the Church suppressed that knowledge. The party (led by Dorin's reasoning) pressed him about his sister Senna, a cartographer who disappeared six months ago while mapping the eastern Greywood boundary; her last letter described fires moving in deliberate patterns and an unnatural silence, strongly suggesting ritual activity rather than a natural predator. No HP or inventory changes occurred, but the world state shifted significantly: the disappearances are now linked to the Hollow Court as likely perpetrators, Calder is established as a knowledgeable ally with a personal stake, and the party has a corroborating witness account of the eastern edge matching their existing intelligence.",
-      "Scene 5: **Scene 5 Summary — The Tarnished Flagon, Back Room:**\nLyra revealed that Maren, the miller's daughter, was taken tonight — her notebook showing a pattern of disappearances tied to the lunar cycle — and Calder concluded the group is hunting an organized congregation rather than a creature, evidenced by the sigil-marked coin. Dorin proposed inviting Calder to join the party (approved by the group), but a failed persuasion roll (6 vs DC 10) caused Calder to refuse, stating flatly that he works alone, though he left the door open to further convincing. No HP or inventory changes occurred; key world-state facts established are: two days until the new moon, Maren is already in the forest, the Hollow Court is a congregation with a pattern of selecting victims, and Calder has eight months of intelligence he has not yet fully shared"
+      "Scene 5: **Scene 5 Summary — The Tarnished Flagon, Back Room:**\nLyra revealed that Maren, the miller's daughter, was taken tonight — her notebook showing a pattern of disappearances tied to the lunar cycle — and Calder concluded the group is hunting an organized congregation rather than a creature, evidenced by the sigil-marked coin. Dorin proposed inviting Calder to join the party (approved by the group), but a failed persuasion roll (6 vs DC 10) caused Calder to refuse, stating flatly that he works alone, though he left the door open to further convincing. No HP or inventory changes occurred; key world-state facts established are: two days until the new moon, Maren is already in the forest, the Hollow Court is a congregation with a pattern of selecting victims, and Calder has eight months of intelligence he has not yet fully shared",
+      "Scene 6: **Scene 6 Summary — The Tarnished Flagon, Back Room**\n\nDorin pressed Calder on whether the congregation's victims might still be alive, landing a question that visibly shook him. Asa attempted to appeal to reason (d20 roll: 7, DC 12 — failed), but Calder rejected it coldly, revealing he'd already tried reason — reporting to the garrison, waiting — and it had cost him everything. No new information was gained and Calder remains unswayed; the party has not yet secured his cooperation or learned the victims' current whereabouts."
     ]
   },
   "world": {
@@ -1015,9 +1283,11 @@
     "eastern_greywood_phenomena_confirmed": "moving fires in patterns, deliberate silence",
     "calder_awareness": "Calder is now aware the party is tracking the same ritual pattern connected to Senna's disappearance",
     "calder_status": "declined_party_invitation",
-    "calder_disposition": "neutral_guarded",
+    "calder_disposition": "hostile_resolved",
     "calder_door": "shut_but_not_locked",
-    "calder_hint": "requires_emotional_or_personal_leverage_to_recruit"
+    "calder_hint": "requires_emotional_or_personal_leverage_to_recruit",
+    "calder_state": "beyond_persuasion_done_with_reason",
+    "negotiation_window": "closed"
   },
   "deliberation": {
     "phase": "deliberating",
