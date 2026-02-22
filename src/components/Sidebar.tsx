@@ -61,7 +61,7 @@ export default function Sidebar({
               className="text-xs px-2.5 py-1"
               onClick={() => setTab(t)}
             >
-              {t === 'log' ? 'Messages' : t === 'history' ? 'History' : 'Controls'}
+              {t === 'log' ? 'Messages' : t === 'history' ? 'History' : 'Info'}
             </Button>
           ))}
         </div>
@@ -88,9 +88,6 @@ export default function Sidebar({
         {tab === 'controls' && (
           <ControlsPanel
             session={session}
-            onPause={onPause}
-            onResume={onResume}
-            onSpeedChange={onSpeedChange}
           />
         )}
       </div>
@@ -274,62 +271,15 @@ function HistoryPanel({ history }: { history: HistoryEntry[] }) {
   );
 }
 
-// ─── Controls Panel ────────────────────────────────────────────────
+// ─── Controls Panel (session info only) ───────────────────────────
 
 function ControlsPanel({
   session,
-  onPause,
-  onResume,
-  onSpeedChange,
 }: {
   session: Session;
-  onPause: () => void;
-  onResume: () => void;
-  onSpeedChange: (speed: number) => void;
 }) {
-  const speeds = [0.5, 1, 2, 4];
-
   return (
     <div className="flex-1 p-3 space-y-4">
-      {/* Play/Pause */}
-      <div>
-        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Playback</div>
-        <div className="flex gap-2">
-          {session.deliberation.running ? (
-            <Button
-              className="flex-1 text-sm bg-amber-700/50"
-              onClick={onPause}
-            >
-              ⏸ Pause
-            </Button>
-          ) : (
-            <Button
-              className="flex-1 text-sm bg-emerald-700/50"
-              onClick={onResume}
-            >
-              ▶ Resume
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Speed */}
-      <div>
-        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Speed</div>
-        <div className="flex gap-1">
-          {speeds.map(s => (
-            <Button
-              key={s}
-              variant={session.config.speed === s ? undefined : "frame"}
-              className="flex-1 text-xs py-1.5"
-              onClick={() => onSpeedChange(s)}
-            >
-              {s}x
-            </Button>
-          ))}
-        </div>
-      </div>
-
       {/* Session info */}
       <div>
         <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Session</div>
@@ -351,6 +301,60 @@ function ControlsPanel({
               <span className="text-xs text-white/60 flex-1">{p.name}</span>
               <span className="text-xs text-white/30">{p.hp}/{p.maxHp} HP</span>
             </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Bottom Playback Bar ──────────────────────────────────────────
+
+export function PlaybackBar({
+  session,
+  onPause,
+  onResume,
+  onSpeedChange,
+}: {
+  session: Session;
+  onPause: () => void;
+  onResume: () => void;
+  onSpeedChange: (speed: number) => void;
+}) {
+  const isRunning = session.deliberation.running;
+  const currentSpeed = session.config.speed;
+  const speeds = [0.5, 1, 2, 4];
+
+  return (
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
+      <div className="flex items-center gap-2 px-3 py-2 bg-gray-900/80 backdrop-blur-lg rounded-xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+        {/* Pause / Resume */}
+        <Button
+          variant="frame"
+          onClick={isRunning ? onPause : onResume}
+          className={`text-sm px-3 py-1.5 ${isRunning ? '' : 'bg-emerald-800/40'}`}
+        >
+          {isRunning ? '⏸ Pause' : '▶ Resume'}
+        </Button>
+
+        {/* Divider */}
+        <div className="w-px h-5 bg-white/10" />
+
+        {/* Speed buttons */}
+        <div className="flex items-center gap-1">
+          {speeds.map(s => (
+            <Button
+              key={s}
+              variant="frame"
+              onClick={() => onSpeedChange(s)}
+              className={`text-xs px-2 py-1 ${
+                currentSpeed === s
+                  ? 'text-amber-300 brightness-125'
+                  : 'text-white/40'
+              }`}
+            >
+              {s}x
+            </Button>
           ))}
         </div>
       </div>

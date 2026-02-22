@@ -3,7 +3,7 @@ import {
   DiceRollData,
   GameMessage,
 } from '@/types';
-import { determineDC, narrateOutcome, determineStateChanges } from '@/lib/ai/dm';
+import { determineDC, narrate, determineStateChanges } from '@/lib/ai/dm';
 import { broadcastSSE } from './state';
 import { upsertWorldFact } from './memory';
 
@@ -78,13 +78,12 @@ export async function resolveAction(
   broadcastSSE(session.id, 'dice_roll', diceMessage);
 
   // Step 3: DM narrates the outcome
-  const outcome = await narrateOutcome(
+  const outcome = await narrate('outcome', {
+    session,
     action,
     diceRoll,
-    session.currentScene,
     player,
-    session
-  );
+  });
 
   // Broadcast narration
   broadcastSSE(session.id, 'message', createMessage('dm_narration', outcome));

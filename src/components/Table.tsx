@@ -1,10 +1,12 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Session, GameMessage, DeliberationState, DiceRollData, PlayerStatus } from '@/types';
 import TableSurface from './table/TableSurface';
 import PlayerAvatar from './table/PlayerAvatar';
 import AddPlayerSeat from './table/AddPlayerSeat';
 import DiceRollComponent from './table/DiceRoll';
+import NarrationOverlay from './table/SceneCard';
 import { Badge } from '@/components/ui/warcraftcn/badge';
 
 interface TableProps {
@@ -61,6 +63,14 @@ export default function Table({
   const { players, currentScene, messages, deliberation } = session;
   const activePlayerId = players[deliberation.currentPlayerIndex]?.id;
 
+  // Get the latest outcome narration (dm_narration that isn't a DC message)
+  const latestOutcome = useMemo(() => {
+    const narrations = messages.filter(
+      m => m.type === 'dm_narration' && !m.content.startsWith('The DM assesses')
+    );
+    return narrations.length > 0 ? narrations[narrations.length - 1] : null;
+  }, [messages]);
+
   // Total seats = players + 1 for the "add" seat, so spacing is even
   const totalSeats = players.length + 1;
 
@@ -68,6 +78,13 @@ export default function Table({
     <div className="relative w-full max-w-xl mx-auto">
       <div className="relative">
         <TableSurface genre={session.genre}>
+          {/* Narration overlay — center of the table */}
+          <NarrationOverlay
+            sceneText={currentScene?.description ?? null}
+            outcomeText={latestOutcome?.content ?? null}
+            sceneId={currentScene?.id ?? null}
+          />
+
           {/* Dice roll animation */}
           {activeDiceRoll && (
             <DiceRollComponent

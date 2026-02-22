@@ -1,0 +1,560 @@
+{
+  "id": "f27ccfc2-043e-464d-b561-5d6f901dc8d5",
+  "name": "the trusty tavern",
+  "genre": "fantasy",
+  "setting": "A band of adventurers meets up for the first time at a dingy bar",
+  "players": [
+    {
+      "id": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "name": "Sylara Duskweave",
+      "type": "ai",
+      "model": "claude-sonnet-4-6",
+      "role": "Sorcerer",
+      "inventory": [
+        "Spellbook",
+        "Cloak",
+        "Dagger",
+        "Opened Letter"
+      ],
+      "hp": 10,
+      "maxHp": 10,
+      "level": 1,
+      "ocean": {
+        "openness": 56.81,
+        "conscientiousness": 61.699999999999996,
+        "extraversion": 60.69,
+        "agreeableness": 54.029999999999994,
+        "neuroticism": 44.24
+      },
+      "actionsObserved": 6
+    },
+    {
+      "id": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "name": "Brom Ashveil",
+      "type": "ai",
+      "model": "claude-sonnet-4-6",
+      "role": "Ranger",
+      "inventory": [
+        "Compass",
+        "Rope",
+        "Dagger"
+      ],
+      "hp": 10,
+      "maxHp": 10,
+      "level": 1,
+      "ocean": {
+        "openness": 51.99,
+        "conscientiousness": 57.879999999999995,
+        "extraversion": 52.94,
+        "agreeableness": 54.94,
+        "neuroticism": 45.06
+      },
+      "actionsObserved": 4
+    }
+  ],
+  "currentScene": {
+    "id": "scene_1771726358114",
+    "description": "The barkeep's rag stops moving across the counter — a tell so small it would mean nothing, except his eyes cut to the door a half-second before it opens. Three men step in from the rain, hoods up, hands already below the table line.",
+    "timestamp": 1771726358115,
+    "sceneNumber": 2
+  },
+  "history": [
+    {
+      "sceneId": "scene_1771726316314",
+      "sceneNumber": 1,
+      "sceneDescription": "Rain hammers the warped roof of the Tallow & Thorn, where guttering candles throw long shadows across faces that have learned not to ask questions — yet in the corner, a folded parchment sealed with black wax sits unclaimed on a wet table, waiting.",
+      "proposal": "Open the letter while everyone else watches the room",
+      "votes": {
+        "b2619b0a-63df-47bf-825d-e8d2dd191e8f": "approve",
+        "000ede08-28d8-4aff-8e8b-883f0b352513": "approve"
+      },
+      "outcome": "The black wax cracks with a sound like a snapping bone, and the parchment unrolls itself — revealing a single line of text written in ink the deep red of old blood: *They know you're already here.*",
+      "diceRoll": {
+        "kind": "dice_roll",
+        "dc": 5,
+        "roll": 19,
+        "total": 19,
+        "success": true
+      },
+      "playerActions": [
+        {
+          "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+          "playerName": "Sylara Duskweave",
+          "summary": "*lifts my gaze from the parchment just long enough to scan the room, then lets it fall back*\n\nThat letter has been sitting there since before any of us arrived — I watched the barkeep avoid it twice, which means someone told him to. \n\n*slides a finger under the edge of my cloak, feeling the warmth of a readied cantrip*\n\nI'll open it, but I want everyone's eyes up and on the room when I do."
+        }
+      ],
+      "timestamp": 1771726351085
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg_1771726316314_xnf2c",
+      "type": "scene_start",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "Rain hammers the warped roof of the Tallow & Thorn, where guttering candles throw long shadows across faces that have learned not to ask questions — yet in the corner, a folded parchment sealed with black wax sits unclaimed on a wet table, waiting.",
+      "timestamp": 1771726316314
+    },
+    {
+      "id": "msg_1771726323028_pwho0",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*traces a finger along the spine of my spellbook beneath the table*\n\nThat seal — black wax, no sigil, just a thumbprint pressed in haste or in secret. Someone left it there knowing exactly who would notice it first, and I'm not sure whether that flatters me or frightens me. I want to know what's inside it badly enough that the wanting itself feels like a warning.",
+      "timestamp": 1771726323028
+    },
+    {
+      "id": "msg_1771726328960_b9fc3",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*lifts my gaze from the parchment just long enough to scan the room, then lets it fall back*\n\nThat letter has been sitting there since before any of us arrived — I watched the barkeep avoid it twice, which means someone told him to. \n\n*slides a finger under the edge of my cloak, feeling the warmth of a readied cantrip*\n\nI'll open it, but I want everyone's eyes up and on the room when I do.",
+      "timestamp": 1771726328960
+    },
+    {
+      "id": "msg_1771726333752_qdpiv",
+      "type": "propose",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "Sylara Duskweave proposes: \"Open the letter while everyone else watches the room\"",
+      "metadata": {
+        "kind": "proposal",
+        "proposalId": "prop_1771726333752",
+        "action": "Open the letter while everyone else watches the room"
+      },
+      "timestamp": 1771726333752
+    },
+    {
+      "id": "msg_1771726341004_pvron",
+      "type": "think",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "Good instinct from Sylara — she's not reckless, and she's already done the reading on this room before any of us thought to. I'll take the wall near the door, where I can watch both the entrance and the barkeep without making it obvious, because if someone told him to leave that letter alone, they may well have told him to send word when it gets touched. My hand stays on the dagger, not drawn — I want to look like a tired traveler just a little longer.",
+      "timestamp": 1771726341004
+    },
+    {
+      "id": "msg_1771726344261_p1ytr",
+      "type": "vote",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "Brom Ashveil votes: APPROVE — Opening an unclaimed letter in a tavern is a reasonable investigative action, and having the party maintain situational awareness while doing so is tactically sound given the suspicious circumstances.  ---  *shifts my weight off the barstool slowly, keeping the motion casual, and angle myself so my back is toward the corner where Sylara sits — my eyes moving across the room in a slow, practiced sweep*  Aye. I've got the door and the bar",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771726333752",
+        "vote": "approve",
+        "reasoning": "Opening an unclaimed letter in a tavern is a reasonable investigative action, and having the party maintain situational awareness while doing so is tactically sound given the suspicious circumstances.  ---  *shifts my weight off the barstool slowly, keeping the motion casual, and angle myself so my back is toward the corner where Sylara sits — my eyes moving across the room in a slow, practiced sweep*  Aye. I've got the door and the bar"
+      },
+      "timestamp": 1771726344261
+    },
+    {
+      "id": "msg_1771726351085_f9bi9",
+      "type": "dice_roll",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "Sylara Duskweave rolls: 19 (d20) = 19 vs DC 5 — SUCCESS!",
+      "metadata": {
+        "kind": "dice_roll",
+        "dc": 5,
+        "roll": 19,
+        "total": 19,
+        "success": true
+      },
+      "timestamp": 1771726351085
+    },
+    {
+      "id": "msg_1771726351085_k16de",
+      "type": "dm_narration",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "The black wax cracks with a sound like a snapping bone, and the parchment unrolls itself — revealing a single line of text written in ink the deep red of old blood: *They know you're already here.*",
+      "timestamp": 1771726351085
+    },
+    {
+      "id": "msg_1771726358115_aujt7",
+      "type": "scene_start",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "The barkeep's rag stops moving across the counter — a tell so small it would mean nothing, except his eyes cut to the door a half-second before it opens. Three men step in from the rain, hoods up, hands already below the table line.",
+      "timestamp": 1771726358115
+    },
+    {
+      "id": "msg_1771726369934_dfvde",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "Brom's still full health and he had eyes on the door — good, he may have clocked these three a beat before they entered. I want to catch his eye across the room and signal toward the barkeep, because if this goes loud, I don't want a knife in my back from someone we forgot to account for.",
+      "timestamp": 1771726369934
+    },
+    {
+      "id": "msg_1771726376067_9nxop",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*sets my cup down without a sound and lets my gaze drift lazily across the room — too casual, too slow — until it lands on Brom, and I hold it there for exactly one breath longer than idle curiosity warrants, then tip my chin almost imperceptibly toward the bar*\n\n\"You know, I've always found that a place tells you everything about itself in the quiet moments.\"\n\n*and I let the silence sit, fingers loose near my lap, watching to see if Brom catches the thread*",
+      "timestamp": 1771726376067
+    },
+    {
+      "id": "msg_1771726388994_yros0",
+      "type": "think",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "I caught Sylara's signal the moment she held that gaze a beat too long — she's already counted the threat and is giving me the call to move, not asking permission. My eyes haven't left the three hooded men since they crossed the threshold, and my hand has drifted naturally to the rope coiled at my hip, close enough to the dagger that anyone watching would just see a man fidgeting. The barkeep's tell already told me everything: these aren't strangers to him, or he's afraid of them, and either answer is bad.",
+      "timestamp": 1771726388994
+    },
+    {
+      "id": "msg_1771726395331_du5gi",
+      "type": "speak",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "*I let out a low sound that could pass for a laugh and reach for my cup, buying myself the motion to shift my weight off the stool and onto my feet*\n\n\"Aye — and the quiet never lasts.\"\n\n*my eyes find Sylara's for just a flicker, one slow blink, then drift deliberately to the far door near the hearth and back — giving her the exit if she wants it — before I turn just enough to put the three hooded men in my full peripheral*",
+      "timestamp": 1771726395331
+    },
+    {
+      "id": "msg_1771726411983_okni4",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "He caught my signal and he's already given me an exit — which means he's thinking one move ahead, not just reacting, and that's exactly the kind of partner I need right now. Three men, hands hidden, barkeep who knew before the door opened — someone tipped them off, and I want to know if that someone is still in this room. I'm keeping my hand near my lap because the dagger is faster than a spell at this range, but if I can get one of them talking before steel clears leather, I'll learn more than I would from a fight.",
+      "timestamp": 1771726411983
+    },
+    {
+      "id": "msg_1771726422723_4nq28",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*[Internal note logged: Brom is reading me as the lead — he'll mirror and support, not override. That's useful. His instinct was to hand me the exit rather than take it himself, which means he'll hold position while I probe. I can work with that.]*",
+      "timestamp": 1771726422723
+    },
+    {
+      "id": "msg_1771726441989_0exbq",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "Good — Brom's at full health, he's got a dagger, and he's already positioned himself to hold the room while I move. Three hooded men with hidden hands means this is either a shakedown or an execution, and either way I'd rather be the one asking the first question than the one answering it. I'm going to do something they won't expect from a woman sitting quietly with a cup of wine — I'm going to look directly at the one in the middle and speak, loud enough that everyone in the room hears it, so that *acting* becomes harder than *answering*.",
+      "timestamp": 1771726441989
+    },
+    {
+      "id": "msg_1771726452518_y7ht7",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*[Internal note updated: Brom is at full health and holding position as expected. His suppression of visible agency means he won't jump early — he'll wait for the middle figure to react to my question before he moves. That gives me the room's attention for exactly the next few seconds, which is all I need to learn something.]*",
+      "timestamp": 1771726452518
+    },
+    {
+      "id": "msg_1771726473071_b1uin",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "Good — Brom is healthy, armed, and already anchoring the room, which means I have exactly as long as it takes the middle man to decide whether to answer me or reach for steel. I'm going to look the center figure dead in the eye and say something public, something that makes every person in this room a witness, because men on a quiet errand hate witnesses far more than they hate a fight. If the barkeep flinches when I speak, I'll know the tip came from inside.",
+      "timestamp": 1771726473071
+    },
+    {
+      "id": "msg_1771726479032_ykpqq",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*I let my gaze travel the full length of the room before it settles on the center hood, unhurried, like I'm simply deciding where to rest my eyes — and when I speak, my voice carries just enough to reach the corners*\n\n\"Terrible night to be out in that rain — I do hope whatever brought you so far from shelter was worth the trouble.\"\n\n*and I smile, open and warm and completely empty of comfort, watching the barkeep's hands*",
+      "timestamp": 1771726479032
+    },
+    {
+      "id": "msg_1771726495836_9s0si",
+      "type": "think",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "She's already turned this room into a stage and cast us all in it without asking — which I don't mind, because she's good at it, but it means I need to stay sharp about what she's setting up versus what's actually happening. Her words to the center hood were bait, not a greeting, and now every eye in this room is on her while nobody's watching the left flank near the hearth exit. That's either the play, or it's the gap that gets one of us killed.",
+      "timestamp": 1771726495836
+    },
+    {
+      "id": "msg_1771726500715_7cvfs",
+      "type": "speak",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "*I lean back just slightly — a lazy, unbothered angle that happens to open my sightline to the left flank — and lift my cup as if I'm simply drinking while the conversation plays out*\n\n\"Rain like this has a way of washing away a man's better judgment.\"\n\n*my voice is low, easy, aimed nowhere in particular — but my eyes don't leave the gap near the hearth*",
+      "timestamp": 1771726500715
+    },
+    {
+      "id": "msg_1771726515585_dac78",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "Good — Brom is healthy, armed, and operating on a parallel track, which means he's already running his own read on those three men while I hold the room's attention. The middle figure hasn't answered me yet, and that silence is itself an answer — men with nothing to hide don't pause before speaking in a public room. I'm going to hold the smile and let the silence stretch one beat past comfortable, because the first one to fill it loses ground, and I intend for that to be him.",
+      "timestamp": 1771726515585
+    },
+    {
+      "id": "msg_1771726520493_7zzyf",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*I let my eyes stay soft, almost bored, while my fingers curl once against my thigh — a slow, private thing — and the smile doesn't waver*\n\n\"Take your time. The fire's warm, the ale is passable, and I find I'm in no particular hurry tonight.\"\n\n*my gaze drifts, just barely, to the middle figure's hands*",
+      "timestamp": 1771726520493
+    },
+    {
+      "id": "msg_1771727649607_w8h7b",
+      "type": "think",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "She's running a perfect pressure campaign on that center hood — measured, controlled, precise — and I trust that she knows exactly what she's doing, but a sorcerer with her eyes on the target is a sorcerer who isn't watching the door we came in through. The left flank near the hearth is still unaccounted for, and if these three have even one more man outside, we've already let the real threat pick its moment. I'm going to hold my position, keep the hearth exit in sight, and trust Sylara to land whatever she's fishing for — but the second one of those hands comes above the table line, I'm not waiting for her signal.",
+      "timestamp": 1771727649607
+    },
+    {
+      "id": "msg_1771727655251_ypeqm",
+      "type": "speak",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "*I set my cup down with a soft, final sound and let the silence stretch one beat past comfortable*\n\n\"I count three of you and two of us — but I've got the door, the fire exit, and a very clear view of what's under those cloaks, so whoever's waiting outside ought to know the odds just shifted.\"\n\n*I don't move, don't reach, just let it sit there like a stone dropped in still water*",
+      "timestamp": 1771727655251
+    },
+    {
+      "id": "msg_1771727655433_ujhp4",
+      "type": "think",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "She's doing exactly what she's built to do — running the room with one hand while managing herself with the other — and I respect the precision of it, but precision has a blind side. The center hood is her puzzle to crack; what I need to know is whether the man she *isn't* looking at is the one who was already told to wait for her to look away. I'm staying loose, staying quiet, and keeping my weight on my forward foot — because when this breaks, it's going to break fast.",
+      "timestamp": 1771727655433
+    },
+    {
+      "id": "msg_1771727665784_059xy",
+      "type": "speak",
+      "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+      "playerName": "Brom Ashveil",
+      "content": "*[Internal note updated: Sylara's running a pressure campaign with real precision, but she's Level 1 — if this room goes loud, her margin is thin. The dagger's a last resort at best. I'm not moving from this position until I know she has cover, because the moment she commits a spell, every hood in this room is going to turn toward the light.]*",
+      "timestamp": 1771727665784
+    },
+    {
+      "id": "msg_1771727670793_nsrp9",
+      "type": "think",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "Brom's bluff about the fire exit was well-placed — it costs us nothing and pins them to the moment, which means the middle figure now has to respond to *two* of us rather than one, and that's a different kind of pressure than I was applying alone. The barkeep is the variable I still haven't resolved: if he reacts to whatever the center hood says before the center hood says it, the tip came from this room, which changes everything about how we leave tonight. I'm going to let Brom's words hang exactly as long as they need to, and I'm going to watch the barkeep's hands, not the hooded men's faces, because the face will be controlled and the hands won't be.",
+      "timestamp": 1771727670793
+    },
+    {
+      "id": "msg_1771727677269_kwlej",
+      "type": "speak",
+      "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+      "playerName": "Sylara Duskweave",
+      "content": "*I don't look at Brom when I speak — I keep my eyes exactly where they are, on the barkeep's hands, and my voice comes out softer than before, almost conversational*\n\n\"He's not wrong about the odds, but I want to be clear — I'm not interested in odds tonight, I'm interested in *reasons.*\"\n\n*and now, only now, I let my gaze lift to the center hood, slow and deliberate as turning a page*\n\n\"So before anyone in this room does something that can't be undone in the rain, why don't you tell me who sent you.\"",
+      "timestamp": 1771727677269
+    }
+  ],
+  "currentProposal": null,
+  "consensusThreshold": "majority",
+  "status": "paused",
+  "memory": {
+    "short": [
+      {
+        "id": "msg_1771726358115_aujt7",
+        "type": "scene_start",
+        "playerId": null,
+        "playerName": "DM",
+        "content": "The barkeep's rag stops moving across the counter — a tell so small it would mean nothing, except his eyes cut to the door a half-second before it opens. Three men step in from the rain, hoods up, hands already below the table line.",
+        "timestamp": 1771726358115
+      },
+      {
+        "id": "msg_1771726369934_dfvde",
+        "type": "think",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "Brom's still full health and he had eyes on the door — good, he may have clocked these three a beat before they entered. I want to catch his eye across the room and signal toward the barkeep, because if this goes loud, I don't want a knife in my back from someone we forgot to account for.",
+        "timestamp": 1771726369934
+      },
+      {
+        "id": "msg_1771726376067_9nxop",
+        "type": "speak",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "*sets my cup down without a sound and lets my gaze drift lazily across the room — too casual, too slow — until it lands on Brom, and I hold it there for exactly one breath longer than idle curiosity warrants, then tip my chin almost imperceptibly toward the bar*\n\n\"You know, I've always found that a place tells you everything about itself in the quiet moments.\"\n\n*and I let the silence sit, fingers loose near my lap, watching to see if Brom catches the thread*",
+        "timestamp": 1771726376067
+      },
+      {
+        "id": "msg_1771726388994_yros0",
+        "type": "think",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "I caught Sylara's signal the moment she held that gaze a beat too long — she's already counted the threat and is giving me the call to move, not asking permission. My eyes haven't left the three hooded men since they crossed the threshold, and my hand has drifted naturally to the rope coiled at my hip, close enough to the dagger that anyone watching would just see a man fidgeting. The barkeep's tell already told me everything: these aren't strangers to him, or he's afraid of them, and either answer is bad.",
+        "timestamp": 1771726388994
+      },
+      {
+        "id": "msg_1771726395331_du5gi",
+        "type": "speak",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "*I let out a low sound that could pass for a laugh and reach for my cup, buying myself the motion to shift my weight off the stool and onto my feet*\n\n\"Aye — and the quiet never lasts.\"\n\n*my eyes find Sylara's for just a flicker, one slow blink, then drift deliberately to the far door near the hearth and back — giving her the exit if she wants it — before I turn just enough to put the three hooded men in my full peripheral*",
+        "timestamp": 1771726395331
+      },
+      {
+        "id": "msg_1771726411983_okni4",
+        "type": "think",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "He caught my signal and he's already given me an exit — which means he's thinking one move ahead, not just reacting, and that's exactly the kind of partner I need right now. Three men, hands hidden, barkeep who knew before the door opened — someone tipped them off, and I want to know if that someone is still in this room. I'm keeping my hand near my lap because the dagger is faster than a spell at this range, but if I can get one of them talking before steel clears leather, I'll learn more than I would from a fight.",
+        "timestamp": 1771726411983
+      },
+      {
+        "id": "msg_1771726422723_4nq28",
+        "type": "speak",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "*[Internal note logged: Brom is reading me as the lead — he'll mirror and support, not override. That's useful. His instinct was to hand me the exit rather than take it himself, which means he'll hold position while I probe. I can work with that.]*",
+        "timestamp": 1771726422723
+      },
+      {
+        "id": "msg_1771726441989_0exbq",
+        "type": "think",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "Good — Brom's at full health, he's got a dagger, and he's already positioned himself to hold the room while I move. Three hooded men with hidden hands means this is either a shakedown or an execution, and either way I'd rather be the one asking the first question than the one answering it. I'm going to do something they won't expect from a woman sitting quietly with a cup of wine — I'm going to look directly at the one in the middle and speak, loud enough that everyone in the room hears it, so that *acting* becomes harder than *answering*.",
+        "timestamp": 1771726441989
+      },
+      {
+        "id": "msg_1771726452518_y7ht7",
+        "type": "speak",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "*[Internal note updated: Brom is at full health and holding position as expected. His suppression of visible agency means he won't jump early — he'll wait for the middle figure to react to my question before he moves. That gives me the room's attention for exactly the next few seconds, which is all I need to learn something.]*",
+        "timestamp": 1771726452518
+      },
+      {
+        "id": "msg_1771726473071_b1uin",
+        "type": "think",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "Good — Brom is healthy, armed, and already anchoring the room, which means I have exactly as long as it takes the middle man to decide whether to answer me or reach for steel. I'm going to look the center figure dead in the eye and say something public, something that makes every person in this room a witness, because men on a quiet errand hate witnesses far more than they hate a fight. If the barkeep flinches when I speak, I'll know the tip came from inside.",
+        "timestamp": 1771726473071
+      },
+      {
+        "id": "msg_1771726479032_ykpqq",
+        "type": "speak",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "*I let my gaze travel the full length of the room before it settles on the center hood, unhurried, like I'm simply deciding where to rest my eyes — and when I speak, my voice carries just enough to reach the corners*\n\n\"Terrible night to be out in that rain — I do hope whatever brought you so far from shelter was worth the trouble.\"\n\n*and I smile, open and warm and completely empty of comfort, watching the barkeep's hands*",
+        "timestamp": 1771726479032
+      },
+      {
+        "id": "msg_1771726495836_9s0si",
+        "type": "think",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "She's already turned this room into a stage and cast us all in it without asking — which I don't mind, because she's good at it, but it means I need to stay sharp about what she's setting up versus what's actually happening. Her words to the center hood were bait, not a greeting, and now every eye in this room is on her while nobody's watching the left flank near the hearth exit. That's either the play, or it's the gap that gets one of us killed.",
+        "timestamp": 1771726495836
+      },
+      {
+        "id": "msg_1771726500715_7cvfs",
+        "type": "speak",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "*I lean back just slightly — a lazy, unbothered angle that happens to open my sightline to the left flank — and lift my cup as if I'm simply drinking while the conversation plays out*\n\n\"Rain like this has a way of washing away a man's better judgment.\"\n\n*my voice is low, easy, aimed nowhere in particular — but my eyes don't leave the gap near the hearth*",
+        "timestamp": 1771726500715
+      },
+      {
+        "id": "msg_1771726515585_dac78",
+        "type": "think",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "Good — Brom is healthy, armed, and operating on a parallel track, which means he's already running his own read on those three men while I hold the room's attention. The middle figure hasn't answered me yet, and that silence is itself an answer — men with nothing to hide don't pause before speaking in a public room. I'm going to hold the smile and let the silence stretch one beat past comfortable, because the first one to fill it loses ground, and I intend for that to be him.",
+        "timestamp": 1771726515585
+      },
+      {
+        "id": "msg_1771726520493_7zzyf",
+        "type": "speak",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "*I let my eyes stay soft, almost bored, while my fingers curl once against my thigh — a slow, private thing — and the smile doesn't waver*\n\n\"Take your time. The fire's warm, the ale is passable, and I find I'm in no particular hurry tonight.\"\n\n*my gaze drifts, just barely, to the middle figure's hands*",
+        "timestamp": 1771726520493
+      },
+      {
+        "id": "msg_1771727649607_w8h7b",
+        "type": "think",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "She's running a perfect pressure campaign on that center hood — measured, controlled, precise — and I trust that she knows exactly what she's doing, but a sorcerer with her eyes on the target is a sorcerer who isn't watching the door we came in through. The left flank near the hearth is still unaccounted for, and if these three have even one more man outside, we've already let the real threat pick its moment. I'm going to hold my position, keep the hearth exit in sight, and trust Sylara to land whatever she's fishing for — but the second one of those hands comes above the table line, I'm not waiting for her signal.",
+        "timestamp": 1771727649607
+      },
+      {
+        "id": "msg_1771727655251_ypeqm",
+        "type": "speak",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "*I set my cup down with a soft, final sound and let the silence stretch one beat past comfortable*\n\n\"I count three of you and two of us — but I've got the door, the fire exit, and a very clear view of what's under those cloaks, so whoever's waiting outside ought to know the odds just shifted.\"\n\n*I don't move, don't reach, just let it sit there like a stone dropped in still water*",
+        "timestamp": 1771727655251
+      },
+      {
+        "id": "msg_1771727655433_ujhp4",
+        "type": "think",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "She's doing exactly what she's built to do — running the room with one hand while managing herself with the other — and I respect the precision of it, but precision has a blind side. The center hood is her puzzle to crack; what I need to know is whether the man she *isn't* looking at is the one who was already told to wait for her to look away. I'm staying loose, staying quiet, and keeping my weight on my forward foot — because when this breaks, it's going to break fast.",
+        "timestamp": 1771727655433
+      },
+      {
+        "id": "msg_1771727665784_059xy",
+        "type": "speak",
+        "playerId": "000ede08-28d8-4aff-8e8b-883f0b352513",
+        "playerName": "Brom Ashveil",
+        "content": "*[Internal note updated: Sylara's running a pressure campaign with real precision, but she's Level 1 — if this room goes loud, her margin is thin. The dagger's a last resort at best. I'm not moving from this position until I know she has cover, because the moment she commits a spell, every hood in this room is going to turn toward the light.]*",
+        "timestamp": 1771727665784
+      },
+      {
+        "id": "msg_1771727670793_nsrp9",
+        "type": "think",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "Brom's bluff about the fire exit was well-placed — it costs us nothing and pins them to the moment, which means the middle figure now has to respond to *two* of us rather than one, and that's a different kind of pressure than I was applying alone. The barkeep is the variable I still haven't resolved: if he reacts to whatever the center hood says before the center hood says it, the tip came from this room, which changes everything about how we leave tonight. I'm going to let Brom's words hang exactly as long as they need to, and I'm going to watch the barkeep's hands, not the hooded men's faces, because the face will be controlled and the hands won't be.",
+        "timestamp": 1771727670793
+      },
+      {
+        "id": "msg_1771727677269_kwlej",
+        "type": "speak",
+        "playerId": "b2619b0a-63df-47bf-825d-e8d2dd191e8f",
+        "playerName": "Sylara Duskweave",
+        "content": "*I don't look at Brom when I speak — I keep my eyes exactly where they are, on the barkeep's hands, and my voice comes out softer than before, almost conversational*\n\n\"He's not wrong about the odds, but I want to be clear — I'm not interested in odds tonight, I'm interested in *reasons.*\"\n\n*and now, only now, I let my gaze lift to the center hood, slow and deliberate as turning a page*\n\n\"So before anyone in this room does something that can't be undone in the rain, why don't you tell me who sent you.\"",
+        "timestamp": 1771727677269
+      }
+    ],
+    "chronicle": {
+      "recent": [
+        {
+          "sceneNumber": 1,
+          "summary": "**Scene 1 Summary:** The party arrived at the Tallow & Thorn tavern and noticed a suspicious unclaimed letter sealed with plain black wax; the barkeep had been instructed to avoid it. Sylara Duskweave proposed opening it while Brom Ashveil watched the door and bar for a reaction, which the group approved. Sylara successfully broke the seal (rolled 19 vs DC 5), revealing a single line in blood-red ink: *\"They know you're already here\"* — confirming the party is already being watched by an unknown party. No HP or inventory changes; world state shift: the party's presence in town is known to a hidden threat.",
+          "timestamp": 1771726355544
+        }
+      ],
+      "eras": []
+    },
+    "playerNotes": {
+      "b2619b0a-63df-47bf-825d-e8d2dd191e8f": "**Updated Assessment — Sylara Duskweave**\n\nThe conducting pattern has reached full expression: she has assigned Brom a surveillance role without coordination, framed the room as a theater, and is now running a deliberate psychological pressure campaign against a stranger — all while projecting complete ease. What's notable is the precision of her self-monitoring; the finger-curl against her thigh functions as a private pressure valve, suggesting she is managing her own arousal state as carefully as she is managing the target's. Her relationship to the group remains instrumentalizing —",
+      "000ede08-28d8-4aff-8e8b-883f0b352513": "**Brom Ashveil — Updated Assessment**\n\nThe private/public split is now a confirmed pattern rather than a single data point: he runs a parallel processing track where internal analysis stays granular and probabilistic while external communication is selectively simplified for tactical effect. Notably, his protective orientation toward Sylara is not affiliative warmth — it's load-bearing calculation, the kind that treats her capability as a resource to be preserved rather than a person to be shielded. He is currently the most situationally aware actor in the room, and he knows it"
+    },
+    "relationships": {
+      "000ede08-28d8-4aff-8e8b-883f0b352513::b2619b0a-63df-47bf-825d-e8d2dd191e8f": {
+        "summary": "Sylara has assessed Brom as a capable, perceptive partner who reads her lead and supports rather than overrides. She trusts his tactical instincts and sees him as a useful ally in the current situation.",
+        "sentiment": 1,
+        "lastScene": 2
+      }
+    },
+    "worldFacts": [
+      {
+        "key": "mysterious_letter_opened",
+        "description": "A letter sealed with black wax was opened, bearing the message: 'They know you're already here.' — suggesting a hostile party is aware of the group's presence.",
+        "sceneNumber": 1
+      }
+    ]
+  },
+  "world": {
+    "letter_opened": true,
+    "letter_contents": "They know you're already here."
+  },
+  "deliberation": {
+    "phase": "deliberating",
+    "currentRound": 0,
+    "currentPlayerIndex": 0,
+    "currentStep": "speaking",
+    "running": false
+  },
+  "config": {
+    "maxDeliberationRounds": 3,
+    "autoPlay": false,
+    "speed": 1
+  }
+}

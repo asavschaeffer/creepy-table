@@ -1,56 +1,60 @@
 'use client';
 
-import { Scene } from '@/types';
-import { useEffect, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/warcraftcn/card';
-import { Badge } from '@/components/ui/warcraftcn/badge';
-import { cn } from '@/lib/utils';
+import { useEffect, useState, useRef } from 'react';
 
-interface SceneCardProps {
-  scene: Scene;
-  genre: string;
-  isTransitioning?: boolean;
+interface NarrationOverlayProps {
+  /** Current scene description — persistent until next scene */
+  sceneText: string | null;
+  /** Latest outcome narration — appears briefly then fades */
+  outcomeText: string | null;
+  /** Unique key to trigger re-animation on scene change */
+  sceneId: string | null;
 }
 
-const GENRE_COLORS: Record<string, string> = {
-  fantasy: 'from-purple-900/40 to-indigo-900/40 border-purple-500/20',
-  'sci-fi': 'from-cyan-900/40 to-blue-900/40 border-cyan-500/20',
-  corporate: 'from-gray-800/40 to-slate-900/40 border-gray-500/20',
-  historical: 'from-amber-900/40 to-orange-900/40 border-amber-500/20',
-  horror: 'from-red-900/40 to-gray-900/40 border-red-500/20',
-  modern: 'from-gray-800/40 to-blue-900/40 border-gray-400/20',
-};
+/**
+ * Minimal translucent text overlay displayed above the table.
+ * Shows scene descriptions and outcome narrations like subtitles.
+ */
+export default function NarrationOverlay({ sceneText, outcomeText, sceneId }: NarrationOverlayProps) {
+  const [visibleScene, setVisibleScene] = useState(false);
+  const [visibleOutcome, setVisibleOutcome] = useState(false);
+  const outcomeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-export default function SceneCard({ scene, genre, isTransitioning }: SceneCardProps) {
-  const [visible, setVisible] = useState(false);
-
+  // Fade in scene text on scene change
   useEffect(() => {
-    setVisible(false);
-    const timer = setTimeout(() => setVisible(true), 100);
+    setVisibleScene(false);
+    const timer = setTimeout(() => setVisibleScene(true), 100);
     return () => clearTimeout(timer);
-  }, [scene.id]);
+  }, [sceneId]);
 
-  const colorClass = GENRE_COLORS[genre.toLowerCase()] || GENRE_COLORS.fantasy;
+  // Show outcome briefly, then fade out
+  useEffect(() => {
+    if (!outcomeText) return;
+    setVisibleOutcome(true);
+    if (outcomeTimer.current) clearTimeout(outcomeTimer.current);
+    outcomeTimer.current = setTimeout(() => setVisibleOutcome(false), 8000);
+    return () => {
+      if (outcomeTimer.current) clearTimeout(outcomeTimer.current);
+    };
+  }, [outcomeText]);
+
+  const displayText = visibleOutcome && outcomeText ? outcomeText : sceneText;
+  const isVisible = visibleOutcome ? visibleOutcome : visibleScene;
+
+  if (!displayText) return null;
 
   return (
-    <div className={`
-      transition-all duration-700
-      ${visible && !isTransitioning ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}
-    `}>
-      <Card data-size="sm" className={cn("max-w-lg w-full backdrop-blur-md", colorClass)}>
-        <CardContent>
-          {/* Scene number badge */}
-          <div className="flex items-center gap-2 mb-1.5">
-            <Badge variant="outline" size="sm">Scene {scene.sceneNumber}</Badge>
-            <div className="flex-1 h-px bg-white/10" />
-          </div>
-
-          {/* Scene description */}
-          <p className="text-sm text-white/80 leading-relaxed">
-            {scene.description}
-          </p>
-        </CardContent>
-      </Card>
+    <div
+      className={`
+        absolute inset-0 flex items-center justify-center z-10
+        pointer-events-none
+        transition-all duration-700 ease-out
+        ${isVisible ? 'opacity-100' : 'opacity-0'}
+      `}
+    >
+      <p className="max-w-[70%] px-4 py-2 text-[11px] text-white/70 text-center leading-relaxed italic">
+        {displayText}
+      </p>
     </div>
   );
 }

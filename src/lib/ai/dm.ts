@@ -15,93 +15,89 @@ import {
   getRelationship,
 } from '@/lib/game/memory';
 
-const DM_SYSTEM = `You are the Dungeon Master for a collaborative tabletop RPG. You narrate scenes, resolve actions, and keep the story engaging. You are fair, creative, and responsive to player decisions. You never break character. Keep descriptions vivid but concise (2-4 sentences unless the moment calls for more).`;
+const DM_SYSTEM = `You are a laconic narrator for a tabletop RPG. Evocative, vivid, never verbose. One to two sentences maximum. Third person. Never break character. Never address the players directly.`;
 
 const DM_MODEL = 'claude-sonnet-4-6'; // DM always uses the strongest model
 
-// ─── Scene Generation ──────────────────────────────────────────────
+// ─── Unified Narration ─────────────────────────────────────────────
 
-export async function generateOpeningScene(session: Session): Promise<Scene> {
-  const playerSummary = session.players
-    .map(p => `- ${p.name} (${p.role}). Items: ${p.inventory.join(', ') || 'none'}`)
-    .join('\n');
+export type NarrationType = 'opening' | 'scene' | 'outcome';
 
-  const chronicle = formatChronicleForDM(session.memory);
-  const worldFacts = formatWorldFacts(session.memory);
-
-  const historyBlock = chronicle
-    ? `\n${chronicle}`
-    : '';
-
-  const worldBlock = worldFacts
-    ? `\n${worldFacts}`
-    : '';
-
-  const prompt = `Genre: ${session.genre}
-Setting: ${session.setting}
-${historyBlock}
-${worldBlock}
-
-Players:
-${playerSummary}
-
-Generate a vivid opening scene. Set the stage: describe the environment, atmosphere, what the players see and hear, and hint at a challenge or opportunity. This should feel like the opening of an adventure — immersive and inviting deliberation among the party.
-
-Write 3-5 sentences. Do not address the players directly. Narrate in third person.`;
-
-  const description = await generateText(prompt, {
-    model: DM_MODEL,
-    systemPrompt: DM_SYSTEM,
-    maxTokens: 600,
-  });
-
-  return {
-    id: `scene_${Date.now()}`,
-    description,
-    timestamp: Date.now(),
-    sceneNumber: (session.history.length || 0) + 1,
-  };
+export interface NarrateContext {
+  session: Session;
+  /** For 'scene': the outcome text that led to this new scene */
+  previousOutcome?: string;
+  /** For 'outcome': the action attempted */
+  action?: string;
+  /** For 'outcome': dice roll data */
+  diceRoll?: DiceRollData;
+  /** For 'outcome': the acting player */
+  player?: Player;
 }
 
-export async function generateNextScene(
-  session: Session,
-  previousOutcome: string
-): Promise<Scene> {
+/**
+ * Single narration primitive. The DM annotates what's happening.
+ * Returns short, evocative prose (1-2 sentences).
+ */
+export async function narrate(type: NarrationType, ctx: NarrateContext): Promise<string> {
+  const { session } = ctx;
+
   const playerSummary = session.players
     .map(p => `- ${p.name} (${p.role}): HP ${p.hp}/${p.maxHp}. Items: ${p.inventory.join(', ') || 'none'}`)
     .join('\n');
 
   const chronicle = formatChronicleForDM(session.memory);
   const worldFacts = formatWorldFacts(session.memory);
+  const contextBlock = [chronicle, worldFacts].filter(Boolean).join('\n');
 
-  const prompt = `Genre: ${session.genre}
+  let prompt: string;
+
+  switch (type) {
+    case 'opening':
+      prompt = `Genre: ${session.genre}
 Setting: ${session.setting}
-
-${chronicle}
-${worldFacts ? `\n${worldFacts}\n` : ''}
-Previous scene: ${session.currentScene?.description}
-
-What just happened: ${previousOutcome}
-
-Current party:
+${contextBlock ? `\n${contextBlock}\n` : ''}
+Players:
 ${playerSummary}
 
-Generate the next scene. Build on what just happened. Describe what the party encounters next — a new environment, a consequence of their actions, a twist, or a new challenge. Keep the narrative flowing naturally.
+Set the opening scene. Environment, atmosphere, a hint of what awaits. One to two sentences.`;
+      break;
 
-Write 3-5 sentences. Narrate in third person.`;
+    case 'scene':
+      prompt = `Genre: ${session.genre}
+Setting: ${session.setting}
+${contextBlock ? `\n${contextBlock}\n` : ''}
+Previous scene: ${session.currentScene?.description}
+What just happened: ${ctx.previousOutcome}
 
-  const description = await generateText(prompt, {
+Party:
+${playerSummary}
+
+Narrate the next scene. What does the party encounter now? One to two sentences.`;
+      break;
+
+    case 'outcome': {
+      const recentSpeech = session.memory.short
+        .filter(m => m.type === 'speak')
+        .slice(-5)
+        .map(m => `${m.playerName}: ${m.content}`)
+        .join('\n');
+
+      prompt = `Scene: ${session.currentScene?.description}
+${recentSpeech ? `\nRecent:\n${recentSpeech}\n` : ''}
+${ctx.player?.name} (${ctx.player?.role}) attempted: "${ctx.action}"
+Dice: ${ctx.diceRoll?.roll} (d20) = ${ctx.diceRoll?.total} vs DC ${ctx.diceRoll?.dc} — ${ctx.diceRoll?.success ? 'SUCCESS' : 'FAILURE'}
+
+What happens? One vivid sentence.`;
+      break;
+    }
+  }
+
+  return generateText(prompt, {
     model: DM_MODEL,
     systemPrompt: DM_SYSTEM,
-    maxTokens: 600,
+    maxTokens: 150,
   });
-
-  return {
-    id: `scene_${Date.now()}`,
-    description,
-    timestamp: Date.now(),
-    sceneNumber: (session.history.length || 0) + 1,
-  };
 }
 
 // ─── Action Resolution ─────────────────────────────────────────────
@@ -143,42 +139,7 @@ Respond as JSON: { "dc": number, "reasoning": "brief explanation" }`;
   }
 }
 
-/**
- * DM narrates the outcome of an action based on the dice roll.
- */
-export async function narrateOutcome(
-  action: string,
-  diceRoll: DiceRollData,
-  scene: Scene,
-  player: Player,
-  session: Session
-): Promise<string> {
-  const recentMessages = session.memory.short
-    .filter(m => m.type === 'speak')
-    .slice(-5)
-    .map(m => `${m.playerName}: ${m.content}`)
-    .join('\n');
-
-  const prompt = `Scene: ${scene.description}
-
-Recent discussion:
-${recentMessages || '(none)'}
-
-${player.name} (${player.role}) attempted: "${action}"
-
-Dice roll: ${diceRoll.roll} (d20) = ${diceRoll.total} vs DC ${diceRoll.dc}
-Result: ${diceRoll.success ? 'SUCCESS' : 'FAILURE'}
-
-Narrate what happens. Be vivid and dramatic. If they succeeded, describe the positive outcome. If they failed, describe what went wrong — but never kill a player on a single failed roll. Consider the margin of success/failure.
-
-Write 2-4 sentences. Narrate in third person.`;
-
-  return generateText(prompt, {
-    model: DM_MODEL,
-    systemPrompt: DM_SYSTEM,
-    maxTokens: 400,
-  });
-}
+// narrateOutcome is now handled by narrate('outcome', ...)
 
 /**
  * DM determines state changes from an outcome.

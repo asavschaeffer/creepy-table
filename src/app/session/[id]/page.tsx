@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { Session, Player, GameMessage, DiceRollData, PlayerStatus } from '@/types';
 import Table, { PhaseIndicator } from '@/components/Table';
-import Sidebar from '@/components/Sidebar';
+import Sidebar, { PlaybackBar } from '@/components/Sidebar';
 import PlayerInfoSidebar from '@/components/PlayerInfoSidebar';
 import AddPlayerModal from '@/components/AddPlayerModal';
 import { Button } from '@/components/ui/warcraftcn/button';
@@ -464,7 +464,7 @@ export default function SessionPage() {
           </div>
         )}
 
-        {/* Table area */}
+        {/* Table area — now fills full width */}
         <div className="flex-1 flex items-center justify-center p-4 overflow-hidden">
           <Table
             session={session}
@@ -479,17 +479,30 @@ export default function SessionPage() {
           />
         </div>
 
-        {/* Sidebar (right) */}
-        <Sidebar
+        {/* Sidebar (right) — overlaid */}
+        <div className="absolute right-0 top-0 bottom-0 z-40">
+          <Sidebar
+            session={session}
+            currentHumanId={currentHumanId}
+            onSendMessage={sendMessage}
+            onVote={vote}
+            onPause={pauseGame}
+            onResume={resumeGame}
+            onSpeedChange={setSpeed}
+          />
+        </div>
+
+      </div>
+
+      {/* Playback bar — bottom center, outside main flex to avoid overflow clipping */}
+      {(session.status === 'active' || session.status === 'paused') && (
+        <PlaybackBar
           session={session}
-          currentHumanId={currentHumanId}
-          onSendMessage={sendMessage}
-          onVote={vote}
           onPause={pauseGame}
           onResume={resumeGame}
           onSpeedChange={setSpeed}
         />
-      </div>
+      )}
 
       {/* Add player modal */}
       {showAddPlayer && (

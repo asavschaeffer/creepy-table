@@ -7,8 +7,7 @@ import {
   DEFAULT_DELIBERATION,
 } from '@/types';
 import {
-  generateOpeningScene,
-  generateNextScene,
+  narrate,
   generatePlayerThought,
   generatePlayerSpeech,
   generatePlayerVote,
@@ -62,7 +61,13 @@ export async function startGame(sessionId: string): Promise<void> {
   // Generate opening scene
   let scene;
   try {
-    scene = await generateOpeningScene(session);
+    const description = await narrate('opening', { session });
+    scene = {
+      id: `scene_${Date.now()}`,
+      description,
+      timestamp: Date.now(),
+      sceneNumber: (session.history.length || 0) + 1,
+    };
   } catch (err) {
     const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
     console.error(`[Game] Failed to generate opening scene:`, errorDetail);
@@ -744,7 +749,13 @@ async function resolveAndAdvance(sessionId: string): Promise<void> {
   // Generate next scene
   let nextScene;
   try {
-    nextScene = await generateNextScene(session, outcome);
+    const description = await narrate('scene', { session, previousOutcome: outcome });
+    nextScene = {
+      id: `scene_${Date.now()}`,
+      description,
+      timestamp: Date.now(),
+      sceneNumber: (session.history.length || 0) + 1,
+    };
   } catch (err) {
     const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
     console.error(`[Game] Failed to generate next scene:`, errorDetail);
