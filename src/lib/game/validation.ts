@@ -5,6 +5,7 @@ import {
   OceanScores,
 } from '@/types';
 import { generateJSON, generateText } from '@/lib/ai/client';
+import { getRelationship } from '@/lib/game/memory';
 
 /**
  * The Validation Layer.
@@ -264,6 +265,79 @@ ${currentAssessment
   return note.trim();
 }
 
+// ─── Relationship Assessment ──────────────────────────────────────
+
+/**
+ * Assess how a player's action affects their relationships with others.
+ * Only fires when the speaker addressed or interacted with someone specific.
+ */
+async function assessRelationships(
+  playerId: string,
+  playerName: string,
+  thought: string,
+  speech: string,
+  session: Session
+): Promise<{ otherPlayerId: string; summary: string; sentiment: number }[]> {
+  const otherPlayers = session.players
+    .filter(p => p.id !== playerId)
+    .map(p => {
+      const rel = getRelationship(session.memory, playerId, p.id);
+      return {
+        id: p.id,
+        name: p.name,
+        currentRelationship: rel ? `${rel.summary} (sentiment: ${rel.sentiment})` : 'no prior interaction',
+      };
+    });
+
+  // Quick check: does the speech reference another player?
+  const mentionsOther = otherPlayers.some(p =>
+    speech.toLowerCase().includes(p.name.toLowerCase())
+  );
+  // Also check for general interaction signals
+  const hasInteractionSignals = /\b(agree|disagree|support|oppose|thank|trust|distrust|help|betray)\b/i.test(speech);
+
+  if (!mentionsOther && !hasInteractionSignals) return [];
+
+  const prompt = `Player "${playerName}" just acted in a collaborative RPG.
+
+Their thought: "${thought}"
+What they said: "${speech}"
+
+Other players and current relationships:
+${otherPlayers.map(p => `- ${p.name} (${p.id}): ${p.currentRelationship}`).join('\n')}
+
+Did this action meaningfully affect any relationships? Only include players who were directly addressed, agreed/disagreed with, supported, or opposed.
+
+Respond as JSON:
+{
+  "updates": [
+    {
+      "otherPlayerId": "player_id",
+      "summary": "brief description of the relationship dynamic",
+      "sentiment": number (-2 to 2: -2=hostile, -1=wary, 0=neutral, 1=friendly, 2=bonded)
+    }
+  ]
+}
+
+Return empty updates array if no relationships were meaningfully affected.`;
+
+  try {
+    const result = await generateJSON<{
+      updates: { otherPlayerId: string; summary: string; sentiment: number }[];
+    }>(prompt, {
+      systemPrompt: VALIDATION_SYSTEM,
+      maxTokens: 200,
+      temperature: 0.3,
+    });
+    return (result.updates || []).map(u => ({
+      ...u,
+      sentiment: Math.max(-2, Math.min(2, Math.round(u.sentiment))),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 // ─── Full Validation Pass ──────────────────────────────────────────
 
 /**
@@ -278,6 +352,7 @@ export async function validate(
     proposalDetected: false,
     consensusDetected: false,
     oceanAdjustments: [],
+    relationshipUpdates: [],
     sceneEndDetected: false,
   };
 
@@ -305,8 +380,8 @@ export async function validate(
   const lastThought = [...latestMessages].reverse().find(m => m.type === 'think' && m.playerId === lastSpeech?.playerId);
 
   if (lastSpeech && lastSpeech.playerId) {
-    // Run OCEAN and therapist note in parallel
-    const [oceanResult, noteResult] = await Promise.allSettled([
+    // Run OCEAN, therapist note, and relationship assessment in parallel
+    const [oceanResult, noteResult, relResult] = await Promise.allSettled([
       assessOCEAN(
         lastSpeech.playerId,
         lastSpeech.playerName,
@@ -315,6 +390,13 @@ export async function validate(
         session
       ),
       generateTherapistNote(
+        lastSpeech.playerId,
+        lastSpeech.playerName,
+        lastThought?.content || '',
+        lastSpeech.content,
+        session
+      ),
+      assessRelationships(
         lastSpeech.playerId,
         lastSpeech.playerName,
         lastThought?.content || '',
@@ -336,6 +418,15 @@ export async function validate(
         playerId: lastSpeech.playerId,
         note: noteResult.value,
       };
+    }
+
+    if (relResult.status === 'fulfilled' && relResult.value.length > 0) {
+      result.relationshipUpdates = relResult.value.map(u => ({
+        playerId: lastSpeech.playerId!,
+        otherPlayerId: u.otherPlayerId,
+        summary: u.summary,
+        sentiment: u.sentiment,
+      }));
     }
   }
 

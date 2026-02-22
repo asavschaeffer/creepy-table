@@ -145,13 +145,47 @@ export interface HistoryEntry {
 
 // ─── Memory ────────────────────────────────────────────────────────
 
+export interface SceneRecord {
+  sceneNumber: number;
+  summary: string;
+  timestamp: number;
+}
+
+export interface Chronicle {
+  /** Last ~5 scenes with full detail */
+  recent: SceneRecord[];
+  /** Older scenes merged into paragraph-per-era summaries */
+  eras: string[];
+}
+
+export interface Relationship {
+  /** Evolving description of how two players relate */
+  summary: string;
+  /** -2 hostile, -1 wary, 0 neutral, 1 friendly, 2 bonded */
+  sentiment: number;
+  /** Scene number of last significant interaction */
+  lastScene: number;
+}
+
+export interface WorldFact {
+  /** Dedup key, e.g. "bridge_status" */
+  key: string;
+  /** Human-readable, e.g. "The stone bridge collapsed" */
+  description: string;
+  sceneNumber: number;
+}
+
 export interface Memory {
   /** Running transcript of current scene messages */
   short: GameMessage[];
-  /** Compressed summaries of past scenes */
-  long: string[];
+  /** Tiered long-term memory: recent scenes + compressed eras */
+  chronicle: Chronicle;
   /** Running therapist assessment per player — evolves over time, never reset */
   playerNotes: Record<string, string>;
+  /** Player-to-player relationship memory, keyed as "id1::id2" (sorted) */
+  relationships: Record<string, Relationship>;
+  /** Structured world state facts */
+  worldFacts: WorldFact[];
 }
 
 // ─── Deliberation State ────────────────────────────────────────────
@@ -186,6 +220,13 @@ export interface ValidationResult {
     playerId: string;
     note: string;
   };
+  /** Relationship updates detected from this interaction */
+  relationshipUpdates: {
+    playerId: string;
+    otherPlayerId: string;
+    summary: string;
+    sentiment: number;
+  }[];
   /** Should the scene end? */
   sceneEndDetected: boolean;
   sceneEndReason?: string;

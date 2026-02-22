@@ -4,8 +4,16 @@ import {
   GameMessage,
   DiceRollData,
   Player,
+  SceneRecord,
 } from '@/types';
 import { generateText, generateJSON, generateWithTools, ToolDefinition } from './client';
+import {
+  formatChronicleForDM,
+  formatChronicleForPlayer,
+  formatWorldFacts,
+  formatRelationshipsForPlayer,
+  getRelationship,
+} from '@/lib/game/memory';
 
 const DM_SYSTEM = `You are the Dungeon Master for a collaborative tabletop RPG. You narrate scenes, resolve actions, and keep the story engaging. You are fair, creative, and responsive to player decisions. You never break character. Keep descriptions vivid but concise (2-4 sentences unless the moment calls for more).`;
 
@@ -18,13 +26,21 @@ export async function generateOpeningScene(session: Session): Promise<Scene> {
     .map(p => `- ${p.name} (${p.role}). Items: ${p.inventory.join(', ') || 'none'}`)
     .join('\n');
 
-  const longMemory = session.memory.long.length > 0
-    ? `\nPrevious events:\n${session.memory.long.join('\n')}`
+  const chronicle = formatChronicleForDM(session.memory);
+  const worldFacts = formatWorldFacts(session.memory);
+
+  const historyBlock = chronicle
+    ? `\n${chronicle}`
+    : '';
+
+  const worldBlock = worldFacts
+    ? `\n${worldFacts}`
     : '';
 
   const prompt = `Genre: ${session.genre}
 Setting: ${session.setting}
-${longMemory}
+${historyBlock}
+${worldBlock}
 
 Players:
 ${playerSummary}
@@ -55,14 +71,14 @@ export async function generateNextScene(
     .map(p => `- ${p.name} (${p.role}): HP ${p.hp}/${p.maxHp}. Items: ${p.inventory.join(', ') || 'none'}`)
     .join('\n');
 
-  const longMemory = session.memory.long.length > 0
-    ? `Campaign history:\n${session.memory.long.join('\n')}\n`
-    : '';
+  const chronicle = formatChronicleForDM(session.memory);
+  const worldFacts = formatWorldFacts(session.memory);
 
   const prompt = `Genre: ${session.genre}
 Setting: ${session.setting}
 
-${longMemory}
+${chronicle}
+${worldFacts ? `\n${worldFacts}\n` : ''}
 Previous scene: ${session.currentScene?.description}
 
 What just happened: ${previousOutcome}
@@ -166,6 +182,7 @@ Write 2-4 sentences. Narrate in third person.`;
 
 /**
  * DM determines state changes from an outcome.
+ * Now also returns worldFacts for structured world state.
  */
 export async function determineStateChanges(
   outcome: string,
@@ -176,6 +193,7 @@ export async function determineStateChanges(
   hpChanges: Record<string, number>;
   inventoryChanges: Record<string, { add: string[]; remove: string[] }>;
   worldChanges: Record<string, unknown>;
+  worldFacts: { key: string; description: string }[];
 }> {
   const playerSummary = session.players
     .map(p => `${p.id}: ${p.name} (HP ${p.hp}/${p.maxHp}, items: ${p.inventory.join(', ') || 'none'})`)
@@ -192,8 +210,11 @@ What state changes result from this? Respond as JSON:
 {
   "hpChanges": { "player_id": delta_number },
   "inventoryChanges": { "player_id": { "add": ["items gained"], "remove": ["items lost"] } },
-  "worldChanges": { "key": "value for any world state changes" }
+  "worldChanges": { "key": "value for any world state changes" },
+  "worldFacts": [{ "key": "snake_case_key", "description": "Human-readable fact about the world state" }]
 }
+
+worldFacts should capture any lasting changes to the world (e.g. a bridge collapsing, a door being unlocked, an NPC being befriended). Use a dedup key so the same fact can be updated later.
 
 Only include players/items that actually changed. HP changes are deltas (negative = damage, positive = healing). Be conservative — only change what the narration implies.`;
 
@@ -201,10 +222,10 @@ Only include players/items that actually changed. HP changes are deltas (negativ
     return await generateJSON(prompt, {
       model: DM_MODEL,
       systemPrompt: DM_SYSTEM,
-      maxTokens: 300,
+      maxTokens: 400,
     });
   } catch {
-    return { hpChanges: {}, inventoryChanges: {}, worldChanges: {} };
+    return { hpChanges: {}, inventoryChanges: {}, worldChanges: {}, worldFacts: [] };
   }
 }
 
@@ -261,16 +282,38 @@ Compress this scene into a 2-3 sentence summary. Include: what happened, what de
   });
 }
 
+/**
+ * Merge multiple SceneRecords into a single era paragraph.
+ * Called when chronicle.recent overflows.
+ */
+export async function mergeEras(scenes: SceneRecord[], session: Session): Promise<string> {
+  const sceneText = scenes
+    .map(s => `Scene ${s.sceneNumber}: ${s.summary}`)
+    .join('\n');
+
+  const prompt = `These scenes are being archived into long-term campaign memory. Merge them into a single cohesive paragraph that preserves the key events, decisions, and consequences.
+
+${sceneText}
+
+Write one paragraph (3-5 sentences) that captures the arc of these scenes. Focus on what matters for future storytelling: major events, character decisions, world changes, and unresolved threads.`;
+
+  return generateText(prompt, {
+    model: DM_MODEL,
+    systemPrompt: 'You are a concise campaign historian. Preserve key facts and narrative threads.',
+    maxTokens: 200,
+  });
+}
+
 // ─── Player AI ─────────────────────────────────────────────────────
 
 /**
  * Build the inspect_player tool for a session.
- * Lets a player model optionally look up behavioral notes about another player.
+ * Now includes relationship data and basic stats.
  */
-function buildInspectPlayerTool(session: Session): ToolDefinition {
+function buildInspectPlayerTool(session: Session, requestingPlayerId: string): ToolDefinition {
   return {
     name: 'inspect_player',
-    description: 'Look up your observations about another player — how they tend to behave, what patterns you\'ve noticed.',
+    description: 'Look up your observations about another player — how they tend to behave, what patterns you\'ve noticed, and your relationship with them.',
     parameters: {
       player_name: { type: 'string', description: 'The name of the player to inspect' },
     },
@@ -278,9 +321,31 @@ function buildInspectPlayerTool(session: Session): ToolDefinition {
       const name = args.player_name;
       const target = session.players.find(p => p.name.toLowerCase() === name?.toLowerCase());
       if (!target) return `No player named "${name}" in the party.`;
+
+      const parts: string[] = [];
+
+      // Basic stats
+      parts.push(`${target.name} — ${target.role}, Level ${target.level}, HP ${target.hp}/${target.maxHp}`);
+      if (target.inventory.length > 0) {
+        parts.push(`Items: ${target.inventory.join(', ')}`);
+      }
+
+      // Therapist assessment
       const assessment = session.memory.playerNotes?.[target.id];
-      if (!assessment) return `You haven't noticed any particular patterns about ${target.name} yet.`;
-      return assessment;
+      if (assessment) {
+        parts.push(`\nBehavioral notes: ${assessment}`);
+      } else {
+        parts.push(`\nYou haven't noticed any particular patterns about ${target.name} yet.`);
+      }
+
+      // Relationship with requester
+      const rel = getRelationship(session.memory, requestingPlayerId, target.id);
+      if (rel) {
+        const sentimentLabel = ['hostile', 'wary', 'neutral', 'friendly', 'bonded'][rel.sentiment + 2] || 'neutral';
+        parts.push(`\nYour relationship (${sentimentLabel}): ${rel.summary}`);
+      }
+
+      return parts.join('\n');
     },
   };
 }
@@ -304,14 +369,18 @@ export async function generatePlayerThought(
     .map(m => m.content)
     .join('\n');
 
-  const longMemory = session.memory.long.length > 0
-    ? `\nPast events:\n${session.memory.long.slice(-3).join('\n')}`
+  const chronicle = formatChronicleForPlayer(session.memory);
+  const worldFacts = formatWorldFacts(session.memory);
+  const relationships = formatRelationshipsForPlayer(session.memory, player.id, session.players);
+
+  const contextParts = [chronicle, worldFacts, relationships].filter(Boolean);
+  const contextBlock = contextParts.length > 0
+    ? `\n${contextParts.join('\n\n')}\n`
     : '';
 
   const prompt = `You are ${player.name}, a ${player.role}.
 HP: ${player.hp}/${player.maxHp}. Inventory: ${player.inventory.join(', ') || 'nothing'}.
-${longMemory}
-
+${contextBlock}
 Scene: ${session.currentScene?.description}
 
 ${recentSpeech || '(silence)'}
@@ -319,7 +388,7 @@ ${recentSpeech || '(silence)'}
 ${myPrevThoughts ? `Previous thoughts:\n${myPrevThoughts}\n` : ''}
 What are you thinking? 2-3 sentences, first person.`;
 
-  const tools = [buildInspectPlayerTool(session)];
+  const tools = [buildInspectPlayerTool(session, player.id)];
 
   return generateWithTools(prompt, tools, {
     model: player.model,
@@ -352,7 +421,7 @@ Your thoughts: "${currentThought}"
 
 Speak to the group. 1-3 sentences.`;
 
-  const tools = [buildInspectPlayerTool(session)];
+  const tools = [buildInspectPlayerTool(session, player.id)];
 
   return generateWithTools(prompt, tools, {
     model: player.model,

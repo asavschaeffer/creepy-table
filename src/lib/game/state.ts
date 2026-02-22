@@ -1,4 +1,4 @@
-import { Session } from '@/types';
+import { Session, Memory } from '@/types';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, unlinkSync } from 'fs';
 import { join } from 'path';
 
@@ -28,6 +28,68 @@ declare global {
 const sessions: Map<string, Session> =
   globalThis.__sessions ?? (globalThis.__sessions = new Map());
 
+/**
+ * Migrate a session's memory from the old flat format to the new tiered system.
+ * Safe to call on already-migrated sessions (no-op).
+ */
+function migrateMemory(session: Session): void {
+  const mem = session.memory as Memory & { long?: string[] };
+
+  // Migrate long[] → chronicle
+  if (mem.long && !mem.chronicle) {
+    const entries = mem.long;
+    const recent = entries.slice(-5).map((entry, i) => {
+      // Try to extract scene number from "Scene N: ..." format
+      const match = entry.match(/^Scene (\d+):\s*/);
+      const sceneNumber = match ? parseInt(match[1]) : entries.length - 5 + i + 1;
+      const summary = match ? entry.slice(match[0].length) : entry;
+      return { sceneNumber, summary, timestamp: 0 };
+    });
+
+    // Older entries become eras, merged in chunks of 5
+    const older = entries.slice(0, -5);
+    const eras: string[] = [];
+    for (let i = 0; i < older.length; i += 5) {
+      const chunk = older.slice(i, i + 5);
+      eras.push(chunk.join(' '));
+    }
+
+    mem.chronicle = { recent, eras };
+    delete mem.long;
+  }
+
+  // Ensure chronicle exists
+  if (!mem.chronicle) {
+    mem.chronicle = { recent: [], eras: [] };
+  }
+
+  // Migrate session.world → worldFacts
+  if (!mem.worldFacts) {
+    mem.worldFacts = [];
+    if (session.world && typeof session.world === 'object') {
+      for (const [key, value] of Object.entries(session.world)) {
+        if (value !== undefined && value !== null) {
+          mem.worldFacts.push({
+            key,
+            description: String(value),
+            sceneNumber: 0,
+          });
+        }
+      }
+    }
+  }
+
+  // Initialize relationships if missing
+  if (!mem.relationships) {
+    mem.relationships = {};
+  }
+
+  // Ensure playerNotes exists
+  if (!mem.playerNotes) {
+    mem.playerNotes = {};
+  }
+}
+
 // Load from disk on first init
 function loadFromDisk() {
   ensureDataDir();
@@ -38,6 +100,7 @@ function loadFromDisk() {
       try {
         const data = readFileSync(join(DATA_DIR, file), 'utf-8');
         const session: Session = JSON.parse(data);
+        migrateMemory(session);
         sessions.set(session.id, session);
       } catch {
         // skip corrupt files

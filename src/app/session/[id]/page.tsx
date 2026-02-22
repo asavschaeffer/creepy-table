@@ -447,6 +447,18 @@ export default function SessionPage() {
               player={session.players.find(p => p.id === selectedPlayerId)!}
               messages={session.messages}
               notes={session.memory?.playerNotes?.[selectedPlayerId] || ''}
+              relationships={(() => {
+                const rels = session.memory?.relationships || {};
+                const entries: { playerName: string; relationship: typeof rels[string] }[] = [];
+                for (const other of session.players) {
+                  if (other.id === selectedPlayerId) continue;
+                  const key = [selectedPlayerId, other.id].sort().join('::');
+                  if (rels[key]) {
+                    entries.push({ playerName: other.name, relationship: rels[key] });
+                  }
+                }
+                return entries;
+              })()}
               onClose={() => setSelectedPlayerId(null)}
             />
           </div>

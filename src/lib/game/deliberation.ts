@@ -17,7 +17,7 @@ import { shouldPlayerRespond } from '@/lib/ai/player';
 import { validate } from './validation';
 import { applyOCEANAdjustments } from './validation';
 import { resolveAction } from './resolution';
-import { addToShortTerm, flushToLongTerm } from './memory';
+import { addToShortTerm, flushToLongTerm, setRelationship } from './memory';
 import { getSession, setSession, broadcastSSE } from './state';
 import { checkConsensus } from './consensus';
 
@@ -296,6 +296,17 @@ async function runPlayerTurn(
     currentSession.memory.playerNotes[notePlayerId] = note;
   }
 
+  // Store relationship updates
+  if (validationResult.relationshipUpdates.length > 0) {
+    for (const update of validationResult.relationshipUpdates) {
+      setRelationship(currentSession.memory, update.playerId, update.otherPlayerId, {
+        summary: update.summary,
+        sentiment: update.sentiment,
+        lastScene: currentSession.currentScene?.sceneNumber || 0,
+      });
+    }
+  }
+
   // If a proposal was detected, initiate voting
   if (validationResult.proposalDetected && validationResult.proposalAction) {
     await initiateProposal(
@@ -356,6 +367,17 @@ export async function handleHumanMessage(
     const { playerId: notePlayerId, note } = validationResult.therapistNote;
     if (!session.memory.playerNotes) session.memory.playerNotes = {};
     session.memory.playerNotes[notePlayerId] = note;
+  }
+
+  // Store relationship updates for human player
+  if (validationResult.relationshipUpdates.length > 0) {
+    for (const update of validationResult.relationshipUpdates) {
+      setRelationship(session.memory, update.playerId, update.otherPlayerId, {
+        summary: update.summary,
+        sentiment: update.sentiment,
+        lastScene: session.currentScene?.sceneNumber || 0,
+      });
+    }
   }
 
   // Check for proposal from the human

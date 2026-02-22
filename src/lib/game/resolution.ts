@@ -5,6 +5,7 @@ import {
 } from '@/types';
 import { determineDC, narrateOutcome, determineStateChanges } from '@/lib/ai/dm';
 import { broadcastSSE } from './state';
+import { upsertWorldFact } from './memory';
 
 // ─── Dice Rolling ──────────────────────────────────────────────────
 
@@ -115,9 +116,21 @@ export async function resolveAction(
     }
   }
 
-  // Apply world changes
+  // Apply world changes (legacy)
   if (stateChanges.worldChanges) {
     session.world = { ...session.world, ...stateChanges.worldChanges };
+  }
+
+  // Upsert structured world facts
+  const sceneNumber = session.currentScene?.sceneNumber || 0;
+  if (stateChanges.worldFacts) {
+    for (const fact of stateChanges.worldFacts) {
+      upsertWorldFact(session.memory, {
+        key: fact.key,
+        description: fact.description,
+        sceneNumber,
+      });
+    }
   }
 
   return { diceRoll, outcome, stateChanges };
