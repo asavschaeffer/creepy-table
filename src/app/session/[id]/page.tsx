@@ -17,7 +17,7 @@ type SessionAction =
   | { type: 'CLEAR_DICE_ROLL' }
   | { type: 'SET_ERROR'; error: string }
   | { type: 'CLEAR_ERROR' }
-  | { type: 'SET_PLAYER_STATUS'; playerId: string; status: 'thinking' | 'speaking' | 'error' | 'idle'; error?: string }
+  | { type: 'SET_PLAYER_STATUS'; playerId: string; status: 'thinking' | 'speaking' | 'error' | 'idle' | 'passed'; error?: string; passedReason?: string }
   | { type: 'CLEAR_PLAYER_STATUS'; playerId: string }
   | { type: 'OCEAN_UPDATED'; playerId: string }
   | { type: 'CLEAR_OCEAN_UPDATE'; playerId: string };
@@ -60,6 +60,7 @@ function sessionReducer(state: SessionState, action: SessionAction): SessionStat
           [action.playerId]: {
             status: action.status,
             error: action.error,
+            passedReason: action.passedReason,
             timestamp: Date.now(),
           },
         },
@@ -178,6 +179,17 @@ export default function SessionPage() {
               playerId: data.currentPlayer,
               status: data.step,
             });
+          } else if (data.step === 'passed') {
+            dispatch({
+              type: 'SET_PLAYER_STATUS',
+              playerId: data.currentPlayer,
+              status: 'passed',
+              passedReason: data.passedReason,
+            });
+            // Auto-clear passed indicator after 2 seconds
+            setTimeout(() => {
+              dispatch({ type: 'CLEAR_PLAYER_STATUS', playerId: data.currentPlayer });
+            }, 2000);
           } else if (data.step === 'error') {
             dispatch({
               type: 'SET_PLAYER_STATUS',

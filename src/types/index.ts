@@ -221,8 +221,10 @@ export const AVAILABLE_MODELS: AIModel[] = [
 // ─── Player Status (real-time UI state) ────────────────────────────
 
 export interface PlayerStatus {
-  status: 'thinking' | 'speaking' | 'error' | 'idle';
+  status: 'thinking' | 'speaking' | 'error' | 'idle' | 'passed';
   error?: string;
+  /** Why the player passed (from their own reasoning) */
+  passedReason?: string;
   timestamp: number;
 }
 

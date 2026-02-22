@@ -1,6 +1,7 @@
 import {
   Session,
   GameMessage,
+  Player,
   Proposal,
   DiceRollData,
   DEFAULT_DELIBERATION,
@@ -12,6 +13,7 @@ import {
   generatePlayerSpeech,
   generatePlayerVote,
 } from '@/lib/ai/dm';
+import { shouldPlayerRespond } from '@/lib/ai/player';
 import { validate } from './validation';
 import { applyOCEANAdjustments } from './validation';
 import { resolveAction } from './resolution';
@@ -92,192 +94,224 @@ export async function startGame(sessionId: string): Promise<void> {
 }
 
 /**
- * The main deliberation loop. Runs automatically for AI-only parties.
- * For mixed parties, advances one AI player at a time when triggered.
+ * The main deliberation loop. Uses a reactive conversation model:
+ * after any message, each AI player decides whether to respond.
+ * Players speak in shuffled order and can stay silent.
  */
 export async function runDeliberationLoop(sessionId: string): Promise<void> {
   const session = getSession(sessionId);
   if (!session || session.status !== 'active') return;
   if (!session.deliberation.running) return;
 
-  const { maxDeliberationRounds } = session.config;
   const speed = session.config.speed;
   const baseDelay = Math.max(500, 2000 / speed);
+  const maxSilentRounds = 2; // How many consecutive rounds of total silence before DM prompts
+  let silentRounds = 0;
 
   session.deliberation.phase = 'deliberating';
-  session.deliberation.currentRound = 1;
   setSession(session);
 
-  // Deliberation rounds
-  for (let round = 1; round <= maxDeliberationRounds; round++) {
-    const freshSession = getSession(sessionId);
-    if (!freshSession || !freshSession.deliberation.running) return;
+  // Keep the conversation going reactively
+  while (true) {
+    const currentSession = getSession(sessionId);
+    if (!currentSession || !currentSession.deliberation.running) return;
 
-    freshSession.deliberation.currentRound = round;
-    if (round > 1) freshSession.deliberation.currentPlayerIndex = 0;
-    setSession(freshSession);
+    // Get AI players and shuffle their order
+    const aiPlayers = currentSession.players.filter(p => p.type === 'ai');
+    const shuffled = shuffleArray(aiPlayers);
 
-    // Each player takes a turn (resume from where we left off)
-    const startIndex = freshSession.deliberation.currentPlayerIndex || 0;
-    for (let i = startIndex; i < freshSession.players.length; i++) {
-      const currentSession = getSession(sessionId);
-      if (!currentSession || !currentSession.deliberation.running) return;
+    // Check if there are human players who should get a chance to speak
+    const hasHumans = currentSession.players.some(p => p.type === 'human');
+    if (hasHumans && !currentSession.config.autoPlay) {
+      // Pause for human input — broadcast waiting state
+      currentSession.deliberation.currentStep = 'waiting';
+      setSession(currentSession);
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'deliberating',
+        waitingForHuman: true,
+      });
+      return; // Human will trigger AI responses via handleHumanMessage
+    }
 
-      const player = currentSession.players[i];
-      currentSession.deliberation.currentPlayerIndex = i;
+    let anyoneResponded = false;
 
-      // Skip human players in auto-play — they input via API
-      if (player.type === 'human' && !currentSession.config.autoPlay) {
-        currentSession.deliberation.currentStep = 'waiting';
-        setSession(currentSession);
+    for (const player of shuffled) {
+      const freshSession = getSession(sessionId);
+      if (!freshSession || !freshSession.deliberation.running) return;
+
+      // Ask the player if they want to respond
+      const { respond, reason } = await shouldPlayerRespond(player, freshSession);
+      if (!respond) {
+        // Broadcast that this player passed — visible on their avatar
         broadcastSSE(sessionId, 'state_update', {
-          phase: 'deliberating',
-          waitingFor: player.id,
-          playerName: player.name,
+          currentPlayer: player.id,
+          step: 'passed',
+          passedReason: reason,
         });
-        // Pause the loop — human will trigger advancement via API
-        return;
+        await delay(baseDelay * 0.3);
+        continue;
       }
+
+      anyoneResponded = true;
 
       // AI player's turn: think, then speak
-      currentSession.deliberation.currentStep = 'thinking';
-      setSession(currentSession);
-      broadcastSSE(sessionId, 'state_update', {
-        phase: 'deliberating',
-        currentPlayer: player.id,
-        step: 'thinking',
+      await runPlayerTurn(sessionId, player, baseDelay);
+
+      // Check if a proposal was initiated (runPlayerTurn handles detection)
+      const afterSession = getSession(sessionId);
+      if (!afterSession || !afterSession.deliberation.running) return;
+      if (afterSession.deliberation.phase !== 'deliberating') return;
+    }
+
+    if (anyoneResponded) {
+      silentRounds = 0;
+    } else {
+      silentRounds++;
+    }
+
+    // If nobody has anything to say, DM prompts for action
+    if (silentRounds >= maxSilentRounds) {
+      const finalSession = getSession(sessionId);
+      if (finalSession && finalSession.deliberation.running) {
+        const promptMsg = msg(
+          'dm_narration',
+          'The group has been deliberating for a while. The moment calls for a decision — what will the party do?'
+        );
+        addMessage(finalSession, promptMsg);
+        setSession(finalSession);
+        silentRounds = 0;
+      }
+    }
+
+    await delay(baseDelay);
+  }
+}
+
+/**
+ * Run a single AI player's think + speak turn.
+ * Handles errors, validation, proposals, and OCEAN updates.
+ */
+async function runPlayerTurn(
+  sessionId: string,
+  player: Player,
+  baseDelay: number
+): Promise<void> {
+  const currentSession = getSession(sessionId);
+  if (!currentSession) return;
+
+  // Thinking phase
+  currentSession.deliberation.currentStep = 'thinking';
+  setSession(currentSession);
+  broadcastSSE(sessionId, 'state_update', {
+    phase: 'deliberating',
+    currentPlayer: player.id,
+    step: 'thinking',
+  });
+
+  await delay(baseDelay * 0.5);
+
+  let thought: string;
+  try {
+    thought = await generatePlayerThought(player, currentSession);
+  } catch (err) {
+    const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+    console.error(`[Deliberation] AI thought generation failed for ${player.name}:`, errorDetail);
+    broadcastSSE(sessionId, 'state_update', {
+      phase: 'deliberating',
+      currentPlayer: player.id,
+      step: 'error',
+      error: errorDetail,
+    });
+    const errorMsg = msg(
+      'system',
+      `[AI Error] ${player.name}'s provider failed: ${errorDetail}`,
+      player.id,
+      player.name
+    );
+    addMessage(currentSession, errorMsg);
+    setSession(currentSession);
+    return;
+  }
+  const thoughtMsg = msg('think', thought, player.id, player.name);
+  addMessage(currentSession, thoughtMsg);
+
+  await delay(baseDelay);
+
+  // Speaking phase
+  currentSession.deliberation.currentStep = 'speaking';
+  setSession(currentSession);
+  broadcastSSE(sessionId, 'state_update', {
+    phase: 'deliberating',
+    currentPlayer: player.id,
+    step: 'speaking',
+  });
+
+  let speech: string;
+  try {
+    speech = await generatePlayerSpeech(player, currentSession, thought);
+  } catch (err) {
+    const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+    console.error(`[Deliberation] AI speech generation failed for ${player.name}:`, errorDetail);
+    broadcastSSE(sessionId, 'state_update', {
+      phase: 'deliberating',
+      currentPlayer: player.id,
+      step: 'error',
+      error: errorDetail,
+    });
+    const errorMsg = msg(
+      'system',
+      `[AI Error] ${player.name}'s provider failed: ${errorDetail}`,
+      player.id,
+      player.name
+    );
+    addMessage(currentSession, errorMsg);
+    setSession(currentSession);
+    return;
+  }
+  const speechMsg = msg('speak', speech, player.id, player.name);
+  addMessage(currentSession, speechMsg);
+  setSession(currentSession);
+
+  // Run validation layer (detect proposals, assess OCEAN)
+  const validationResult = await validate(currentSession, [thoughtMsg, speechMsg]);
+
+  // Apply OCEAN adjustments
+  for (const adj of validationResult.oceanAdjustments) {
+    const p = currentSession.players.find(pl => pl.id === adj.playerId);
+    if (p) {
+      p.ocean = applyOCEANAdjustments(p.ocean, adj.adjustments, p.actionsObserved);
+      p.actionsObserved++;
+      broadcastSSE(sessionId, 'ocean_update', {
+        playerId: p.id,
+        ocean: p.ocean,
+        actionsObserved: p.actionsObserved,
       });
-
-      await delay(baseDelay * 0.5);
-
-      // Generate thought
-      let thought: string;
-      try {
-        thought = await generatePlayerThought(player, currentSession);
-      } catch (err) {
-        const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
-        console.error(`[Deliberation] AI thought generation failed for ${player.name}:`, errorDetail);
-        // Broadcast error state for this player
-        broadcastSSE(sessionId, 'state_update', {
-          phase: 'deliberating',
-          currentPlayer: player.id,
-          step: 'error',
-          error: errorDetail,
-        });
-        // Add error message to the message log
-        const errorMsg = msg(
-          'system',
-          `[AI Error] ${player.name}'s provider failed: ${errorDetail}`,
-          player.id,
-          player.name
-        );
-        addMessage(currentSession, errorMsg);
-        setSession(currentSession);
-        await delay(baseDelay);
-        continue; // Skip this player's turn
-      }
-      const thoughtMsg = msg('think', thought, player.id, player.name);
-      addMessage(currentSession, thoughtMsg);
-
-      await delay(baseDelay);
-
-      // Generate speech
-      currentSession.deliberation.currentStep = 'speaking';
-      setSession(currentSession);
-      broadcastSSE(sessionId, 'state_update', {
-        phase: 'deliberating',
-        currentPlayer: player.id,
-        step: 'speaking',
-      });
-
-      let speech: string;
-      try {
-        speech = await generatePlayerSpeech(player, currentSession, thought);
-      } catch (err) {
-        const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
-        console.error(`[Deliberation] AI speech generation failed for ${player.name}:`, errorDetail);
-        broadcastSSE(sessionId, 'state_update', {
-          phase: 'deliberating',
-          currentPlayer: player.id,
-          step: 'error',
-          error: errorDetail,
-        });
-        const errorMsg = msg(
-          'system',
-          `[AI Error] ${player.name}'s provider failed: ${errorDetail}`,
-          player.id,
-          player.name
-        );
-        addMessage(currentSession, errorMsg);
-        setSession(currentSession);
-        await delay(baseDelay);
-        continue; // Skip the rest of this player's turn
-      }
-      const speechMsg = msg('speak', speech, player.id, player.name);
-      addMessage(currentSession, speechMsg);
-
-      setSession(currentSession);
-
-      // Run validation layer (detect proposals, assess OCEAN)
-      const validationResult = await validate(currentSession, [thoughtMsg, speechMsg]);
-
-      // Apply OCEAN adjustments
-      for (const adj of validationResult.oceanAdjustments) {
-        const p = currentSession.players.find(pl => pl.id === adj.playerId);
-        if (p) {
-          p.ocean = applyOCEANAdjustments(p.ocean, adj.adjustments, p.actionsObserved);
-          p.actionsObserved++;
-          broadcastSSE(sessionId, 'ocean_update', {
-            playerId: p.id,
-            ocean: p.ocean,
-            actionsObserved: p.actionsObserved,
-          });
-        }
-      }
-
-      // If a proposal was detected, initiate voting
-      if (validationResult.proposalDetected && validationResult.proposalAction) {
-        await initiateProposal(
-          currentSession,
-          validationResult.proposalPlayerId || player.id,
-          validationResult.proposalAction
-        );
-        setSession(currentSession);
-
-        // Run voting
-        const approved = await runVoting(sessionId);
-        if (approved) {
-          await resolveAndAdvance(sessionId);
-          return; // Scene changed, loop will restart
-        }
-        // If rejected, continue deliberating
-      }
-
-      await delay(baseDelay * 0.5);
     }
   }
 
-  // If we've exhausted all rounds without a proposal, DM prompts for action
-  const finalSession = getSession(sessionId);
-  if (finalSession && finalSession.deliberation.running) {
-    const promptMsg = msg(
-      'dm_narration',
-      'The group has been deliberating for a while. The moment calls for a decision — what will the party do?'
+  // If a proposal was detected, initiate voting
+  if (validationResult.proposalDetected && validationResult.proposalAction) {
+    await initiateProposal(
+      currentSession,
+      validationResult.proposalPlayerId || player.id,
+      validationResult.proposalAction
     );
-    addMessage(finalSession, promptMsg);
-    setSession(finalSession);
+    setSession(currentSession);
 
-    // Reset rounds and continue
-    finalSession.deliberation.currentRound = 1;
-    setSession(finalSession);
-    setTimeout(() => runDeliberationLoop(sessionId), baseDelay);
+    const approved = await runVoting(sessionId);
+    if (approved) {
+      await resolveAndAdvance(sessionId);
+      return; // Scene changed, loop will restart
+    }
   }
+
+  await delay(baseDelay * 0.5);
 }
 
 // ─── Human Player Turn ─────────────────────────────────────────────
 
 /**
- * Process a human player's message and continue the game loop.
+ * Process a human player's message, then let AI players react naturally.
  */
 export async function handleHumanMessage(
   sessionId: string,
@@ -290,11 +324,14 @@ export async function handleHumanMessage(
   const player = session.players.find(p => p.id === playerId);
   if (!player) throw new Error('Player not found');
 
+  const speed = session.config.speed;
+  const baseDelay = Math.max(500, 2000 / speed);
+
   // Add human speech
   const speechMsg = msg('speak', content, player.id, player.name);
   addMessage(session, speechMsg);
 
-  // Run validation
+  // Run validation on the human's message
   const recentMessages = session.memory.short.slice(-6);
   const validationResult = await validate(session, recentMessages);
 
@@ -307,7 +344,7 @@ export async function handleHumanMessage(
     }
   }
 
-  // Check for proposal
+  // Check for proposal from the human
   if (validationResult.proposalDetected && validationResult.proposalAction && !session.currentProposal) {
     await initiateProposal(
       session,
@@ -316,7 +353,6 @@ export async function handleHumanMessage(
     );
     setSession(session);
 
-    // Run voting
     const approved = await runVoting(sessionId);
     if (approved) {
       await resolveAndAdvance(sessionId);
@@ -326,16 +362,44 @@ export async function handleHumanMessage(
 
   setSession(session);
 
-  // Continue the deliberation loop (advance to next AI player)
-  const nextPlayerIndex = session.deliberation.currentPlayerIndex + 1;
-  if (nextPlayerIndex < session.players.length) {
-    session.deliberation.currentPlayerIndex = nextPlayerIndex;
-    setSession(session);
-  }
-
-  // Resume the loop
+  // Now let AI players react to the human's message
   if (session.deliberation.running) {
-    setTimeout(() => runDeliberationLoop(sessionId), 500);
+    const aiPlayers = session.players.filter(p => p.type === 'ai');
+    const shuffled = shuffleArray(aiPlayers);
+
+    for (const aiPlayer of shuffled) {
+      const freshSession = getSession(sessionId);
+      if (!freshSession || !freshSession.deliberation.running) return;
+
+      const { respond, reason } = await shouldPlayerRespond(aiPlayer, freshSession);
+      if (!respond) {
+        broadcastSSE(sessionId, 'state_update', {
+          currentPlayer: aiPlayer.id,
+          step: 'passed',
+          passedReason: reason,
+        });
+        await delay(baseDelay * 0.3);
+        continue;
+      }
+
+      await runPlayerTurn(sessionId, aiPlayer, baseDelay);
+
+      // Check if a proposal/resolution happened
+      const afterSession = getSession(sessionId);
+      if (!afterSession || !afterSession.deliberation.running) return;
+      if (afterSession.deliberation.phase !== 'deliberating') return;
+    }
+
+    // After all AI players have had a chance, wait for more human input
+    const finalSession = getSession(sessionId);
+    if (finalSession && finalSession.deliberation.running) {
+      finalSession.deliberation.currentStep = 'waiting';
+      setSession(finalSession);
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'deliberating',
+        waitingForHuman: true,
+      });
+    }
   }
 }
 
@@ -713,4 +777,14 @@ export function setSpeed(sessionId: string, speed: number): void {
 
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/** Fisher-Yates shuffle (returns a new array). */
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
 }

@@ -62,25 +62,25 @@ function OceanBar({ label, value, changed }: { label: string; value: number; cha
 
 // ─── Timeline entry ────────────────────────────────────────────────
 
-function TimelineEntry({ message }: { message: GameMessage }) {
-  const [expanded, setExpanded] = useState(false);
+function TimelineEntry({ message, onClick }: { message: GameMessage; onClick: () => void }) {
   const config = MSG_CONFIG[message.type];
   if (!config) return null;
 
   const isThought = message.type === 'think';
-  const truncated = message.content.length > 80;
-  const displayText = expanded ? message.content : message.content.slice(0, 80) + (truncated ? '...' : '');
+  const snippet = message.content.length > 80
+    ? message.content.slice(0, 80) + '...'
+    : message.content;
 
   return (
     <button
-      onClick={() => truncated && setExpanded(e => !e)}
-      className={`w-full text-left px-2 py-1.5 rounded hover:bg-white/5 transition-colors ${truncated ? 'cursor-pointer' : 'cursor-default'}`}
+      onClick={onClick}
+      className="w-full text-left px-2 py-1.5 rounded hover:bg-white/5 transition-colors cursor-pointer"
     >
       <div className="flex items-start gap-1.5">
         <span className="text-[10px] mt-0.5 shrink-0">{config.icon}</span>
         <div className="flex-1 min-w-0">
           <span className={`text-[11px] leading-snug ${isThought ? 'italic text-white/30' : config.color}`}>
-            {displayText}
+            {snippet}
           </span>
         </div>
       </div>
@@ -92,10 +92,42 @@ function TimelineEntry({ message }: { message: GameMessage }) {
   );
 }
 
+// ─── Message detail view ───────────────────────────────────────────
+
+function MessageDetail({ message, onBack }: { message: GameMessage; onBack: () => void }) {
+  const config = MSG_CONFIG[message.type];
+  if (!config) return null;
+
+  const isThought = message.type === 'think';
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
+        <button
+          onClick={onBack}
+          className="text-white/30 hover:text-white/60 text-xs"
+        >
+          ← back
+        </button>
+        <span className="text-[10px] text-white/40 font-medium uppercase tracking-wider">
+          {config.icon} {config.label}
+        </span>
+        <span className="ml-auto text-[9px] text-white/20">{timeAgo(message.timestamp)}</span>
+      </div>
+      <div className="flex-1 overflow-y-auto px-3 py-2 scrollbar-thin">
+        <p className={`text-xs leading-relaxed whitespace-pre-wrap ${isThought ? 'italic text-white/35' : 'text-white/60'}`}>
+          {message.content}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Sidebar ──────────────────────────────────────────────────
 
 export default function PlayerInfoSidebar({ player, messages, onClose }: PlayerInfoSidebarProps) {
   const hpPct = player.hp / player.maxHp;
+  const [selectedMessage, setSelectedMessage] = useState<GameMessage | null>(null);
 
   // Track previous OCEAN values to detect changes
   const prevOceanRef = useRef<OceanScores | null>(null);
@@ -211,26 +243,30 @@ export default function PlayerInfoSidebar({ player, messages, onClose }: PlayerI
         )}
       </div>
 
-      {/* Activity Timeline */}
-      <div className="flex-1 flex flex-col min-h-0">
-        <div className="px-3 py-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-white/40 font-medium uppercase tracking-wider">Activity</span>
-            <span className="text-[9px] text-white/20">{playerMessages.length}</span>
+      {/* Activity Timeline / Message Detail */}
+      {selectedMessage ? (
+        <MessageDetail message={selectedMessage} onBack={() => setSelectedMessage(null)} />
+      ) : (
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="px-3 py-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-white/40 font-medium uppercase tracking-wider">Activity</span>
+              <span className="text-[9px] text-white/20">{playerMessages.length}</span>
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto px-1 pb-2 scrollbar-thin">
+            {playerMessages.length === 0 ? (
+              <span className="text-xs text-white/20 px-2">No activity yet</span>
+            ) : (
+              <div className="space-y-0.5">
+                {playerMessages.map(msg => (
+                  <TimelineEntry key={msg.id} message={msg} onClick={() => setSelectedMessage(msg)} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto px-1 pb-2 scrollbar-thin">
-          {playerMessages.length === 0 ? (
-            <span className="text-xs text-white/20 px-2">No activity yet</span>
-          ) : (
-            <div className="space-y-0.5">
-              {playerMessages.map(msg => (
-                <TimelineEntry key={msg.id} message={msg} />
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

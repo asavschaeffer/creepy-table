@@ -53,6 +53,7 @@ export default function PlayerAvatar({
 
   const isThinking = isActive && currentStep === 'thinking';
   const isSpeaking = isActive && currentStep === 'speaking';
+  const isPassed = playerStatus?.status === 'passed';
 
   // Determine if we should show the loading thought bubble
   const showThinkingBubble = playerStatus?.status === 'thinking' && !latestThought;
@@ -70,6 +71,16 @@ export default function PlayerAvatar({
         zIndex: isActive ? 20 : 10,
       }}
     >
+      {/* Passed bubble - shown briefly when player decides not to speak */}
+      {isPassed && (
+        <SpeechBubble
+          content={playerStatus?.passedReason || '...'}
+          playerName={player.name}
+          position={bubblePos}
+          variant="thought"
+        />
+      )}
+
       {/* Error bubble - shown when provider fails */}
       {showErrorBubble && (
         <SpeechBubble
@@ -148,6 +159,11 @@ export default function PlayerAvatar({
         {isSpeaking && (
           <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-green-400 flex items-center justify-center animate-pulse">
             <span className="text-[10px]">💬</span>
+          </div>
+        )}
+        {isPassed && !isThinking && !isSpeaking && (
+          <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
+            <span className="text-[10px]">—</span>
           </div>
         )}
 
