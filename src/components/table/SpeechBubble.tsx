@@ -186,7 +186,7 @@ function TypewriterText({ text, animate }: { text: string; animate: boolean }) {
 function BubbleTail({ position, variant }: { position: string; variant: string }) {
   if (variant === 'thought' || variant === 'thinking' || variant === 'error') return null;
 
-  const tailColor = variant === 'speech' ? 'border-white/90'
+  const tailColor = variant === 'speech' ? 'border-amber-50/90'
     : variant === 'vote' ? 'border-emerald-400/90'
     : 'border-amber-400/90';
 
@@ -215,7 +215,7 @@ function ThoughtDots({ position }: { position: string }) {
       {dotPositions.map((style, i) => (
         <div
           key={i}
-          className="absolute rounded-full bg-white/20 backdrop-blur-sm"
+          className="absolute rounded-full bg-amber-200/20 backdrop-blur-sm"
           style={{
             ...style,
             width: `${6 - i * 1.5}px`,
@@ -233,19 +233,19 @@ function ThoughtDots({ position }: { position: string }) {
 function getBubbleStyles(variant: string): string {
   switch (variant) {
     case 'thought':
-      return 'bg-white/10 backdrop-blur-md text-white/70 border border-white/10 italic rounded-[20px]';
+      return 'bg-amber-950/40 backdrop-blur-md text-amber-100/70 border border-amber-700/20 italic rounded-[20px]';
     case 'thinking':
-      return 'bg-white/10 backdrop-blur-md text-white/70 border border-white/10 rounded-[20px]';
+      return 'bg-amber-950/40 backdrop-blur-md text-amber-100/70 border border-amber-700/20 rounded-[20px]';
     case 'error':
       return 'bg-red-900/30 backdrop-blur-md text-red-200 border border-red-500/30 rounded-[20px]';
     case 'speech':
-      return 'bg-white/90 text-gray-900 shadow-lg shadow-black/20';
+      return 'bg-amber-50/90 text-amber-950 shadow-lg shadow-black/20';
     case 'vote':
       return 'bg-emerald-500/20 backdrop-blur-md text-emerald-200 border border-emerald-400/30';
     case 'action':
       return 'bg-amber-500/20 backdrop-blur-md text-amber-200 border border-amber-400/30';
     default:
-      return 'bg-white/90 text-gray-900';
+      return 'bg-amber-50/90 text-amber-950';
   }
 }
 

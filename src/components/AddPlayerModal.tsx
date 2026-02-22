@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Player } from '@/types';
 import PlayerCreator from './Setup/PlayerCreator';
 import AIPlayerCreator from './Setup/AIPlayerCreator';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/warcraftcn/card';
 
 interface AddPlayerModalProps {
   genre: string;
@@ -36,47 +38,42 @@ export default function AddPlayerModal({
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-lg mx-4 rounded-xl border border-white/10 bg-gray-900/95 backdrop-blur-md shadow-2xl overflow-hidden">
+      <Card className="relative w-full max-w-lg mx-4 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-white/10">
-          <h2 className="text-sm font-semibold text-white">Add Player</h2>
-          <button
-            onClick={onClose}
-            className="text-white/30 hover:text-white/60 text-sm px-1"
-          >
+        <CardHeader className="flex-row items-center justify-between px-5 py-3 pt-3">
+          <CardTitle className="text-sm">Add Player</CardTitle>
+          <Button variant="frame" className="text-sm px-2 py-0.5" onClick={onClose}>
             esc
-          </button>
-        </div>
+          </Button>
+        </CardHeader>
 
         {/* Body */}
-        <div className="p-5 max-h-[70vh] overflow-y-auto">
+        <CardContent className="max-h-[70vh] overflow-y-auto">
           {mode === 'choose' && (
             <div className="space-y-3">
-              <p className="text-sm text-white/40 mb-4">What kind of player?</p>
-              <button
-                onClick={() => setMode('human')}
-                className="w-full rounded-lg border border-blue-500/30 bg-blue-950/20 hover:bg-blue-950/40 p-4 text-left transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">👤</span>
-                  <div>
-                    <div className="text-sm font-semibold text-blue-300 group-hover:text-blue-200">Human Player</div>
-                    <div className="text-xs text-white/30">A human participant at the table</div>
+              <p className="text-sm text-white/40 mb-4 font-[Cinzel]">What kind of player?</p>
+              <Card data-size="sm" className="cursor-pointer hover:brightness-110 border-blue-500/20" onClick={() => setMode('human')}>
+                <CardContent>
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">👤</span>
+                    <div>
+                      <div className="text-sm font-semibold text-blue-300">Human Player</div>
+                      <div className="text-xs text-white/30">A human participant at the table</div>
+                    </div>
                   </div>
-                </div>
-              </button>
-              <button
-                onClick={() => setMode('ai')}
-                className="w-full rounded-lg border border-purple-500/30 bg-purple-950/20 hover:bg-purple-950/40 p-4 text-left transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">🤖</span>
-                  <div>
-                    <div className="text-sm font-semibold text-purple-300 group-hover:text-purple-200">AI Player</div>
-                    <div className="text-xs text-white/30">An AI model with its own natural voice</div>
+                </CardContent>
+              </Card>
+              <Card data-size="sm" className="cursor-pointer hover:brightness-110 border-purple-500/20" onClick={() => setMode('ai')}>
+                <CardContent>
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">🤖</span>
+                    <div>
+                      <div className="text-sm font-semibold text-purple-300">AI Player</div>
+                      <div className="text-xs text-white/30">An AI model with its own natural voice</div>
+                    </div>
                   </div>
-                </div>
-              </button>
+                </CardContent>
+              </Card>
             </div>
           )}
 
@@ -96,8 +93,8 @@ export default function AddPlayerModal({
               onCancel={() => setMode('choose')}
             />
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

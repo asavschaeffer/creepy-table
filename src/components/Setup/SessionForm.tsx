@@ -1,6 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Card, CardContent } from '@/components/ui/warcraftcn/card';
+import { Input } from '@/components/ui/warcraftcn/input';
+import { Textarea } from '@/components/ui/warcraftcn/textarea';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/warcraftcn/dropdown-menu';
 
 export interface SessionConfig {
   name: string;
@@ -40,72 +45,72 @@ export default function SessionForm({ onNext }: Props) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-white mb-2">The Council Table</h1>
+        <h1 className="font-[Cinzel] text-4xl font-bold text-white mb-2">The Council Table</h1>
         <p className="text-white/50">Step 1 of 2 — Configure your session</p>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-white/10 bg-black/40 p-6 backdrop-blur-sm">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-white/70">Session Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., The Dragon's Hoard"
-            className="w-full rounded-lg bg-white/5 px-3 py-2 text-white placeholder-white/30 outline-none focus:ring-1 focus:ring-white/20"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-sm font-medium text-white/70">Genre</label>
-          <div className="flex flex-wrap gap-2">
-            {GENRES.map((g) => (
-              <button
-                key={g}
-                onClick={() => handleGenreChange(g)}
-                className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                  genre === g
-                    ? 'bg-white/20 text-white font-medium'
-                    : 'bg-white/5 text-white/50 hover:bg-white/10'
-                }`}
-              >
-                {g}
-              </button>
-            ))}
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div>
+            <label className="font-[Cinzel] mb-1 block text-sm font-medium text-white/70">Session Name</label>
+            <Input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g., The Dragon's Hoard"
+              className="w-full text-white placeholder-white/30"
+            />
           </div>
-        </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-white/70">Setting / Premise</label>
-          <textarea
-            value={setting}
-            onChange={(e) => setSetting(e.target.value)}
-            rows={3}
-            className="w-full resize-none rounded-lg bg-white/5 px-3 py-2 text-white placeholder-white/30 outline-none focus:ring-1 focus:ring-white/20"
-          />
-        </div>
+          <div>
+            <label className="font-[Cinzel] mb-1 block text-sm font-medium text-white/70">Genre</label>
+            <div className="flex flex-wrap gap-2">
+              {GENRES.map((g) => (
+                <Button
+                  key={g}
+                  variant={genre === g ? undefined : "frame"}
+                  className="text-sm px-3 py-1"
+                  onClick={() => handleGenreChange(g)}
+                >
+                  {g}
+                </Button>
+              ))}
+            </div>
+          </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-white/70">Consensus Required</label>
-          <select
-            value={consensusThreshold}
-            onChange={(e) => setConsensusThreshold(e.target.value as 'unanimous' | 'majority' | 'two-thirds')}
-            className="rounded-lg bg-white/5 px-3 py-2 text-white outline-none focus:ring-1 focus:ring-white/20"
-          >
-            <option value="majority">Majority</option>
-            <option value="two-thirds">Two-Thirds</option>
-            <option value="unanimous">Unanimous</option>
-          </select>
-        </div>
-      </div>
+          <div>
+            <label className="font-[Cinzel] mb-1 block text-sm font-medium text-white/70">Setting / Premise</label>
+            <Textarea
+              value={setting}
+              onChange={(e) => setSetting(e.target.value)}
+              rows={3}
+              className="text-white placeholder-white/30"
+            />
+          </div>
 
-      <button
-        onClick={() => onNext({ name: name.trim(), genre: genre.toLowerCase(), setting: setting.trim(), consensusThreshold })}
+          <div>
+            <label className="font-[Cinzel] mb-1 block text-sm font-medium text-white/70">Consensus Required</label>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="frame" className="text-sm capitalize">{consensusThreshold}</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => setConsensusThreshold('majority')}>Majority</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setConsensusThreshold('two-thirds')}>Two-Thirds</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setConsensusThreshold('unanimous')}>Unanimous</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Button
+        className="w-full text-lg py-3"
         disabled={!canProceed}
-        className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 py-3 text-lg font-semibold text-white hover:from-blue-500 hover:to-purple-500 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+        onClick={() => onNext({ name: name.trim(), genre: genre.toLowerCase(), setting: setting.trim(), consensusThreshold })}
       >
         Next: Add Players →
-      </button>
+      </Button>
     </div>
   );
 }

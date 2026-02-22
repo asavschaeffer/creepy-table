@@ -2,6 +2,9 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Session, GameMessage, HistoryEntry } from '@/types';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Input } from '@/components/ui/warcraftcn/input';
+import { Badge } from '@/components/ui/warcraftcn/badge';
 
 interface SidebarProps {
   session: Session;
@@ -36,12 +39,13 @@ export default function Sidebar({
 
   if (collapsed) {
     return (
-      <button
+      <Button
+        variant="frame"
+        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 px-2 py-4 rounded-l-lg"
         onClick={() => setCollapsed(false)}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-gray-900/90 backdrop-blur-md border border-white/10 rounded-l-lg px-2 py-4 text-white/60 hover:text-white/80 transition-colors"
       >
-        <span className="text-lg">◀</span>
-      </button>
+        ◀
+      </Button>
     );
   }
 
@@ -51,25 +55,23 @@ export default function Sidebar({
       <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
         <div className="flex gap-1">
           {(['log', 'history', 'controls'] as const).map(t => (
-            <button
+            <Button
               key={t}
+              variant={tab === t ? undefined : "frame"}
+              className="text-xs px-2.5 py-1"
               onClick={() => setTab(t)}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                tab === t
-                  ? 'bg-white/10 text-white'
-                  : 'text-white/40 hover:text-white/60'
-              }`}
             >
               {t === 'log' ? 'Messages' : t === 'history' ? 'History' : 'Controls'}
-            </button>
+            </Button>
           ))}
         </div>
-        <button
+        <Button
+          variant="frame"
+          className="text-sm px-1"
           onClick={() => setCollapsed(true)}
-          className="text-white/30 hover:text-white/60 text-sm px-1"
         >
           ▶
-        </button>
+        </Button>
       </div>
 
       {/* Content */}
@@ -101,18 +103,18 @@ export default function Sidebar({
             &quot;{session.currentProposal.action}&quot;
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              className="flex-1 text-sm bg-emerald-700/60"
               onClick={() => onVote('approve')}
-              className="flex-1 py-1.5 rounded bg-emerald-600/80 hover:bg-emerald-500/80 text-white text-sm font-medium transition-colors"
             >
               Approve
-            </button>
-            <button
+            </Button>
+            <Button
+              className="flex-1 text-sm bg-red-700/60"
               onClick={() => onVote('reject')}
-              className="flex-1 py-1.5 rounded bg-red-600/80 hover:bg-red-500/80 text-white text-sm font-medium transition-colors"
             >
               Reject
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -130,20 +132,20 @@ export default function Sidebar({
             }}
             className="flex gap-2"
           >
-            <input
+            <Input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Say something to the group..."
-              className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/20"
+              className="flex-1 text-sm text-white placeholder-white/30"
             />
-            <button
+            <Button
+              className="text-sm px-3"
               type="submit"
               disabled={!input.trim()}
-              className="px-3 py-2 bg-blue-600/80 hover:bg-blue-500/80 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg text-sm text-white font-medium transition-colors"
             >
               Send
-            </button>
+            </Button>
           </form>
         </div>
       )}
@@ -291,49 +293,46 @@ function ControlsPanel({
     <div className="flex-1 p-3 space-y-4">
       {/* Play/Pause */}
       <div>
-        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Playback</div>
+        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Playback</div>
         <div className="flex gap-2">
           {session.deliberation.running ? (
-            <button
+            <Button
+              className="flex-1 text-sm bg-amber-700/50"
               onClick={onPause}
-              className="flex-1 py-2 rounded bg-amber-600/50 hover:bg-amber-500/50 text-white text-sm font-medium transition-colors"
             >
               ⏸ Pause
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              className="flex-1 text-sm bg-emerald-700/50"
               onClick={onResume}
-              className="flex-1 py-2 rounded bg-emerald-600/50 hover:bg-emerald-500/50 text-white text-sm font-medium transition-colors"
             >
               ▶ Resume
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Speed */}
       <div>
-        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Speed</div>
+        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Speed</div>
         <div className="flex gap-1">
           {speeds.map(s => (
-            <button
+            <Button
               key={s}
+              variant={session.config.speed === s ? undefined : "frame"}
+              className="flex-1 text-xs py-1.5"
               onClick={() => onSpeedChange(s)}
-              className={`flex-1 py-1.5 rounded text-xs font-medium transition-colors ${
-                session.config.speed === s
-                  ? 'bg-blue-600/50 text-white'
-                  : 'bg-white/5 text-white/40 hover:text-white/60'
-              }`}
             >
               {s}x
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Session info */}
       <div>
-        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Session</div>
+        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Session</div>
         <div className="space-y-1 text-xs text-white/50">
           <div>Genre: <span className="text-white/70">{session.genre}</span></div>
           <div>Consensus: <span className="text-white/70">{session.consensusThreshold}</span></div>
@@ -344,7 +343,7 @@ function ControlsPanel({
 
       {/* Player stats overview */}
       <div>
-        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Party</div>
+        <div className="text-[10px] text-white/40 uppercase tracking-wider mb-2 font-[Cinzel]">Party</div>
         <div className="space-y-2">
           {session.players.map(p => (
             <div key={p.id} className="flex items-center gap-2">

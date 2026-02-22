@@ -3,6 +3,12 @@
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { Player, DEFAULT_OCEAN, AVAILABLE_MODELS } from '@/types';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Card, CardContent } from '@/components/ui/warcraftcn/card';
+import { Input } from '@/components/ui/warcraftcn/input';
+import { Skeleton } from '@/components/ui/warcraftcn/skeleton';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/warcraftcn/dropdown-menu';
 
 const PROFESSIONS = [
   'Scout', 'Warrior', 'Scholar', 'Healer', 'Rogue', 'Ranger',
@@ -106,132 +112,126 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-950/20 p-4">
-      <h3 className="text-sm font-semibold text-purple-300">New AI Player</h3>
+    <Card data-size="sm" className="border-purple-500/20">
+      <CardContent className="space-y-4 pt-4">
+        <h3 className="text-sm font-semibold font-[Cinzel] text-purple-300">New AI Player</h3>
 
-      <div className="flex gap-3 items-end">
-        <div className="flex-1">
-          <label className="mb-1 block text-xs text-white/40">AI Model</label>
-          <select
-            value={model}
-            onChange={(e) => setModel(e.target.value)}
-            disabled={generating}
-            className="w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40 disabled:opacity-50"
-          >
-            {AVAILABLE_MODELS.map((m) => (
-              <option key={m.id} value={m.id}>{m.label}</option>
-            ))}
-          </select>
-        </div>
-        <button
-          onClick={handleGenerate}
-          disabled={generating}
-          className="rounded-lg bg-purple-600/30 px-4 py-2 text-sm font-medium text-purple-300 hover:bg-purple-600/40 disabled:opacity-50 border border-purple-500/30 whitespace-nowrap"
-        >
-          {generating ? (
-            <span className="flex items-center gap-2">
-              <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-purple-400 border-t-transparent" />
-              Generating...
-            </span>
-          ) : sheet ? 'Regenerate' : 'Generate Sheet'}
-        </button>
-      </div>
-
-      {error && (
-        <div className="rounded-lg bg-red-900/30 border border-red-500/30 px-3 py-2 text-sm text-red-300">
-          {error}
-        </div>
-      )}
-
-      {sheet && (
-        <div className="space-y-3 border-t border-white/10 pt-3">
-          <p className="text-xs text-white/40">Review and edit the generated sheet:</p>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-xs text-white/40">Name</label>
-              <input
-                type="text"
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                className="w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-white/40">Profession</label>
-              <select
-                value={professionDropdown}
-                onChange={(e) => {
-                  setProfessionDropdown(e.target.value);
-                  if (e.target.value !== 'Custom') setEditProfession(e.target.value);
-                }}
-                className="w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40"
-              >
-                {PROFESSIONS.map((p) => (
-                  <option key={p} value={p}>{p}</option>
+        <div className="flex gap-3 items-end">
+          <div className="flex-1">
+            <label className="mb-1 block text-xs font-[Cinzel] text-white/40">AI Model</label>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="frame" className="w-full text-sm text-left justify-start" disabled={generating}>
+                  {AVAILABLE_MODELS.find(m => m.id === model)?.label || model}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {AVAILABLE_MODELS.map((m) => (
+                  <DropdownMenuItem key={m.id} onClick={() => setModel(m.id)}>{m.label}</DropdownMenuItem>
                 ))}
-                <option value="Custom">Custom...</option>
-              </select>
-              {professionDropdown === 'Custom' && (
-                <input
-                  type="text"
-                  value={editProfession}
-                  onChange={(e) => setEditProfession(e.target.value)}
-                  placeholder="Enter custom profession"
-                  className="mt-1.5 w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:ring-1 focus:ring-purple-500/40"
-                />
-              )}
-            </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <label className="text-xs text-white/40">Starter Items</label>
-              <span className="text-xs text-white/40">{editItems.length}/3 selected</span>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {STARTER_ITEMS.map((item) => {
-                const checked = editItems.includes(item);
-                const disabled = !checked && editItems.length >= 3;
-                return (
-                  <button
-                    key={item}
-                    onClick={() => toggleItem(item)}
-                    disabled={disabled}
-                    className={`rounded-lg px-2 py-1.5 text-xs transition-colors text-left ${
-                      checked
-                        ? 'bg-purple-600/40 text-purple-200 border border-purple-500/50'
-                        : disabled
-                        ? 'bg-white/3 text-white/20 cursor-not-allowed border border-white/5'
-                        : 'bg-white/5 text-white/50 hover:bg-white/10 border border-white/10'
-                    }`}
-                  >
-                    {checked ? '+ ' : ''}{item}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <Button variant="frame" className="text-sm whitespace-nowrap" disabled={generating} onClick={handleGenerate}>
+            {generating ? (
+              <span className="flex items-center gap-2">
+                <Skeleton faction="human" variant="circular" className="h-3 w-3" />
+                Generating...
+              </span>
+            ) : sheet ? 'Regenerate' : 'Generate Sheet'}
+          </Button>
         </div>
-      )}
 
-      <div className="flex gap-2">
-        <button
-          onClick={onCancel}
-          className="flex-1 rounded-lg bg-white/5 py-2 text-sm text-white/50 hover:bg-white/10"
-        >
-          Cancel
-        </button>
-        {sheet && (
-          <button
-            onClick={handleAdd}
-            disabled={!editName.trim() || !editProfession.trim()}
-            className="flex-1 rounded-lg bg-purple-600/30 py-2 text-sm font-medium text-purple-300 hover:bg-purple-600/40 disabled:opacity-30 disabled:cursor-not-allowed border border-purple-500/30"
-          >
-            Add AI Player
-          </button>
+        {error && (
+          <Card data-size="sm" className="border-red-500/30 bg-red-900/20">
+            <CardContent className="text-sm text-red-300 py-2">{error}</CardContent>
+          </Card>
         )}
-      </div>
-    </div>
+
+        {sheet && (
+          <div className="space-y-3 border-t border-white/10 pt-3">
+            <p className="text-xs text-white/40">Review and edit the generated sheet:</p>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-[Cinzel] text-white/40">Name</label>
+                <Input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-[Cinzel] text-white/40">Profession</label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="frame" className="w-full text-sm text-left justify-start">{professionDropdown || 'Select...'}</Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    {PROFESSIONS.map((p) => (
+                      <DropdownMenuItem key={p} onClick={() => { setProfessionDropdown(p); if (p !== 'Custom') setEditProfession(p); }}>{p}</DropdownMenuItem>
+                    ))}
+                    <DropdownMenuItem onClick={() => setProfessionDropdown('Custom')}>Custom...</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                {professionDropdown === 'Custom' && (
+                  <Input
+                    type="text"
+                    value={editProfession}
+                    onChange={(e) => setEditProfession(e.target.value)}
+                    placeholder="Enter custom profession"
+                    className="mt-1.5 w-full text-sm text-white"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <label className="text-xs font-[Cinzel] text-white/40">Starter Items</label>
+                <span className="text-xs text-white/40">{editItems.length}/3 selected</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {STARTER_ITEMS.map((item) => {
+                  const checked = editItems.includes(item);
+                  const disabled = !checked && editItems.length >= 3;
+                  return (
+                    <Button
+                      key={item}
+                      variant={checked ? undefined : "frame"}
+                      className={cn(
+                        "text-xs text-left",
+                        checked && "text-purple-200",
+                        disabled && "opacity-30 cursor-not-allowed"
+                      )}
+                      disabled={disabled}
+                      onClick={() => toggleItem(item)}
+                    >
+                      {checked ? '+ ' : ''}{item}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex gap-2">
+          <Button variant="frame" className="flex-1 text-sm" onClick={onCancel}>
+            Cancel
+          </Button>
+          {sheet && (
+            <Button
+              className="flex-1 text-sm"
+              disabled={!editName.trim() || !editProfession.trim()}
+              onClick={handleAdd}
+            >
+              Add AI Player
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

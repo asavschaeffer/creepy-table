@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Player, GameMessage, DeliberationState, PlayerStatus } from '@/types';
 import SpeechBubble from './SpeechBubble';
+import { Badge } from '@/components/ui/warcraftcn/badge';
 
 interface PlayerAvatarProps {
   player: Player;
@@ -181,12 +182,13 @@ export default function PlayerAvatar({
 
         {/* Vote badge */}
         {voteStatus && voteStatus !== 'pending' && (
-          <div className={`
-            absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold
-            ${voteStatus === 'approve' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}
-          `}>
+          <Badge
+            variant={voteStatus === 'approve' ? 'default' : 'destructive'}
+            size="sm"
+            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] p-0"
+          >
             {voteStatus === 'approve' ? '✓' : '✗'}
-          </div>
+          </Badge>
         )}
 
         {/* HP bar */}
@@ -203,21 +205,14 @@ export default function PlayerAvatar({
       </button>
 
       {/* Name label */}
-      <span className={`
-        mt-2 text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap
-        ${isActive ? 'text-white bg-blue-500/30' : 'text-white/60 bg-black/20'}
-        backdrop-blur-sm
-      `}>
+      <Badge variant="outline" size="sm" className={isActive ? 'text-white bg-blue-500/30' : 'text-white/60'}>
         {player.name}
-      </span>
+      </Badge>
 
       {/* Type badge */}
-      <span className={`
-        text-[9px] font-bold uppercase tracking-wider mt-0.5
-        ${player.type === 'ai' ? 'text-purple-400/60' : 'text-blue-400/60'}
-      `}>
+      <Badge variant="outline" size="sm" className={player.type === 'ai' ? 'text-purple-400/60' : 'text-blue-400/60'}>
         {player.type === 'ai' ? player.model?.split('-')[0] || 'AI' : 'Human'}
-      </span>
+      </Badge>
     </div>
   );
 }

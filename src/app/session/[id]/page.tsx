@@ -7,6 +7,10 @@ import Table, { PhaseIndicator } from '@/components/Table';
 import Sidebar from '@/components/Sidebar';
 import PlayerInfoSidebar from '@/components/PlayerInfoSidebar';
 import AddPlayerModal from '@/components/AddPlayerModal';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Badge } from '@/components/ui/warcraftcn/badge';
+import { Skeleton } from '@/components/ui/warcraftcn/skeleton';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/warcraftcn/dropdown-menu';
 
 // ─── State Management ──────────────────────────────────────────────
 
@@ -365,8 +369,8 @@ export default function SessionPage() {
 
   if (!state.session) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
-        <div className="text-white/40 text-sm">Loading session...</div>
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#12100a] via-[#1a1510] to-[#12100a]">
+        <Skeleton faction="human" className="h-8 w-48" />
       </div>
     );
   }
@@ -375,27 +379,20 @@ export default function SessionPage() {
   const humanPlayers = session.players.filter(p => p.type === 'human');
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-hidden">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-[#12100a] via-[#1a1510] to-[#12100a] overflow-hidden">
       {/* Error banner */}
       {error && (
         <div className="bg-red-900/50 border-b border-red-500/30 px-4 py-2 flex items-center justify-between">
           <span className="text-red-200 text-sm">{error}</span>
-          <button
-            onClick={() => dispatch({ type: 'CLEAR_ERROR' })}
-            className="text-red-300/50 hover:text-red-200 text-sm"
-          >
-            ✕
-          </button>
+          <Button variant="frame" className="text-xs px-2 py-0.5" onClick={() => dispatch({ type: 'CLEAR_ERROR' })}>✕</Button>
         </div>
       )}
 
       {/* Header */}
       <header className="h-14 flex items-center justify-between px-4 border-b border-white/10 bg-black/20 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <h1 className="text-white/90 font-semibold text-sm">{session.name}</h1>
-          <span className="text-[10px] bg-white/10 text-white/50 px-2 py-0.5 rounded-full uppercase">
-            {session.genre}
-          </span>
+          <h1 className="text-white/90 font-semibold text-sm font-[Cinzel]">{session.name}</h1>
+          <Badge variant="outline" size="sm">{session.genre}</Badge>
           <span className="text-[10px] text-white/30">
             {session.players.length} players
           </span>
@@ -404,27 +401,24 @@ export default function SessionPage() {
         <div className="flex items-center gap-3">
           {/* Human player selector */}
           {humanPlayers.length > 0 && (
-            <select
-              value={currentHumanId || ''}
-              onChange={(e) => setCurrentHumanId(e.target.value || null)}
-              className="bg-white/5 border border-white/10 rounded text-xs text-white/60 px-2 py-1 appearance-none cursor-pointer"
-            >
-              <option value="">Observer mode</option>
-              {humanPlayers.map(p => (
-                <option key={p.id} value={p.id}>Playing as: {p.name}</option>
-              ))}
-            </select>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="frame" className="text-xs px-2 py-1">
+                  {currentHumanId ? `Playing as: ${humanPlayers.find(p => p.id === currentHumanId)?.name}` : 'Observer mode'}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => setCurrentHumanId(null)}>Observer mode</DropdownMenuItem>
+                {humanPlayers.map(p => (
+                  <DropdownMenuItem key={p.id} onClick={() => setCurrentHumanId(p.id)}>Playing as: {p.name}</DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
 
           {/* Start button */}
           {session.status === 'setup' && !started && (
-            <button
-              onClick={startGame}
-              disabled={session.players.length < 2}
-              className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg text-sm text-white font-medium transition-all"
-            >
-              Start Game
-            </button>
+            <Button className="text-sm" disabled={session.players.length < 2} onClick={startGame}>Start Game</Button>
           )}
 
           {/* Status indicator */}

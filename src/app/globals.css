@@ -1,7 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap");
 @import "tailwindcss";
+@import "../components/ui/warcraftcn/styles/warcraft.css";
 
 :root {
-  --background: #030712;
+  --background: #12100a;
   --foreground: #ededed;
 }
 
@@ -18,7 +20,7 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Scrollbar styling */
+/* Scrollbar styling — gold/amber tones */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -28,12 +30,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(180, 140, 60, 0.2);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(180, 140, 60, 0.35);
 }
 
 /* Select option styling for dark mode */
@@ -64,10 +66,10 @@ select option {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(180, 140, 60, 0.15);
   border-radius: 2px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(180, 140, 60, 0.25);
 }

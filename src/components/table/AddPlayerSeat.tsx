@@ -20,15 +20,15 @@ export default function AddPlayerSeat({ position, onClick }: AddPlayerSeatProps)
         onClick={onClick}
         className="
           w-14 h-14 rounded-full flex items-center justify-center
-          bg-white/5 border-2 border-dashed border-white/15
-          hover:bg-white/10 hover:border-white/30
+          bg-amber-900/10 border-2 border-dashed border-amber-500/20
+          hover:bg-amber-900/20 hover:border-amber-500/40
           transition-all duration-200 cursor-pointer group
         "
         title="Add a player"
       >
-        <span className="text-2xl text-white/20 group-hover:text-white/50 transition-colors">+</span>
+        <span className="text-2xl text-amber-400/30 group-hover:text-amber-400/60 transition-colors">+</span>
       </button>
-      <span className="mt-2 text-xs text-white/20 px-2 py-0.5 whitespace-nowrap">
+      <span className="mt-2 text-xs text-amber-400/30 px-2 py-0.5 whitespace-nowrap">
         Add player
       </span>
     </div>

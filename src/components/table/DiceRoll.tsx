@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { DiceRollData } from '@/types';
+import { Badge } from '@/components/ui/warcraftcn/badge';
 
 interface DiceRollProps {
   diceRoll: DiceRollData;
@@ -89,15 +90,9 @@ export default function DiceRoll({ diceRoll, playerName, onComplete }: DiceRollP
               <span className="text-white/70">{diceRoll.dc}</span>
             </div>
 
-            <div className={`
-              text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full
-              ${diceRoll.success
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                : 'bg-red-500/20 text-red-300 border border-red-400/30'
-              }
-            `}>
+            <Badge variant={diceRoll.success ? 'default' : 'destructive'} size="sm">
               {diceRoll.success ? 'Success' : 'Failure'}
-            </div>
+            </Badge>
 
             <span className="text-[10px] text-white/40">{playerName}</span>
           </div>

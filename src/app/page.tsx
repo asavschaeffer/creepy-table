@@ -6,6 +6,10 @@ import SessionForm, { SessionConfig } from '@/components/Setup/SessionForm';
 import PlayerCreator from '@/components/Setup/PlayerCreator';
 import AIPlayerCreator from '@/components/Setup/AIPlayerCreator';
 import { Player } from '@/types';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/warcraftcn/card';
+import { Badge } from '@/components/ui/warcraftcn/badge';
+import { Skeleton } from '@/components/ui/warcraftcn/skeleton';
 
 type PlayerForm = 'none' | 'human' | 'ai';
 type Screen = 'landing' | 'setup' | 'load';
@@ -73,22 +77,23 @@ function LoadScreen({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950 flex flex-col items-center justify-center p-8">
+    <main className="min-h-screen bg-gradient-to-b from-[#12100a] via-[#1a1510] to-[#12100a] flex flex-col items-center justify-center p-8">
       <div className="w-full max-w-lg space-y-4">
         <div className="mb-6">
-          <button
+          <Button
+            variant="frame"
+            className="text-sm px-3 py-1"
             onClick={onBack}
-            className="text-sm text-white/40 hover:text-white/70 underline underline-offset-2"
           >
             ← Back
-          </button>
+          </Button>
         </div>
 
-        <h2 className="text-2xl font-bold text-white">Load Session</h2>
+        <h2 className="text-2xl font-bold text-white font-[Cinzel]">Load Session</h2>
 
         {sessions === null && !error && (
           <div className="flex justify-center py-12">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-white/70" />
+            <Skeleton faction="human" className="h-6 w-6" variant="circular" />
           </div>
         )}
 
@@ -97,10 +102,12 @@ function LoadScreen({ onBack }: { onBack: () => void }) {
         )}
 
         {sessions !== null && sessions.length === 0 && (
-          <div className="rounded-xl border border-white/10 bg-black/30 p-10 text-center">
-            <p className="text-white/30 text-sm">No saved sessions yet.</p>
-            <p className="mt-1 text-white/20 text-xs">Start a new game to create one.</p>
-          </div>
+          <Card data-size="sm">
+            <CardContent className="p-10 text-center">
+              <p className="text-white/30 text-sm">No saved sessions yet.</p>
+              <p className="mt-1 text-white/20 text-xs">Start a new game to create one.</p>
+            </CardContent>
+          </Card>
         )}
 
         {sessions !== null && sessions.length > 0 && (
@@ -112,62 +119,65 @@ function LoadScreen({ onBack }: { onBack: () => void }) {
                 <div key={s.id} className="relative group/card">
                   <button
                     onClick={() => router.push(`/session/${s.id}`)}
-                    className="w-full rounded-xl border border-white/10 bg-black/30 hover:bg-white/5 hover:border-white/20 p-4 text-left transition-all"
+                    className="w-full text-left"
                   >
-                    {/* Top row: genre icon + name + status */}
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-xl flex-none">{genreIcons[s.genre] ?? '🎲'}</span>
-                        <span className="font-semibold text-white truncate">{s.name}</span>
+                    <Card data-size="sm" className="cursor-pointer hover:brightness-110">
+                      {/* Top row: genre icon + name + status */}
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-xl flex-none">{genreIcons[s.genre] ?? '🎲'}</span>
+                          <span className="font-semibold text-white truncate">{s.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2 flex-none">
+                          <Badge variant="outline" size="sm">{s.status}</Badge>
+                          {/* spacer so delete button doesn't overlap status text */}
+                          <span className="w-5" />
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 flex-none">
-                        <span className={`text-xs font-medium capitalize ${statusColors[s.status] ?? 'text-white/30'}`}>
-                          {s.status}
-                        </span>
-                        {/* spacer so delete button doesn't overlap status text */}
-                        <span className="w-5" />
-                      </div>
-                    </div>
 
-                    {/* Player avatars row */}
-                    {s.players.length > 0 && (
-                      <div className="flex items-center gap-1.5 mb-2">
-                        {s.players.map((p) => (
-                          <div
-                            key={p.id}
-                            title={`${p.name} (${p.type === 'human' ? 'Human' : 'AI'} · ${p.role})`}
-                            className="flex flex-col items-center"
-                          >
+                      {/* Player avatars row */}
+                      {s.players.length > 0 && (
+                        <div className="flex items-center gap-1.5 mb-2">
+                          {s.players.map((p) => (
                             <div
-                              className={`w-8 h-8 rounded-full flex items-center justify-center text-base border border-white/15 ${
-                                p.type === 'ai'
-                                  ? 'bg-gradient-to-br from-[#1e3a5f] to-[#2d1b69]'
-                                  : 'bg-gradient-to-br from-[#1a3a1a] to-[#2d3a1b]'
-                              }`}
+                              key={p.id}
+                              title={`${p.name} (${p.type === 'human' ? 'Human' : 'AI'} · ${p.role})`}
+                              className="flex flex-col items-center"
                             >
-                              {playerEmoji(p as Player)}
+                              <div
+                                className={`w-8 h-8 rounded-full flex items-center justify-center text-base border border-white/15 ${
+                                  p.type === 'ai'
+                                    ? 'bg-gradient-to-br from-[#1e3a5f] to-[#2d1b69]'
+                                    : 'bg-gradient-to-br from-[#1a3a1a] to-[#2d3a1b]'
+                                }`}
+                              >
+                                {playerEmoji(p as Player)}
+                              </div>
+                              <span className="text-[0.55rem] text-white/40 max-w-[2.2rem] overflow-hidden text-ellipsis whitespace-nowrap mt-0.5">
+                                {p.name}
+                              </span>
                             </div>
-                            <span className="text-[0.55rem] text-white/40 max-w-[2.2rem] overflow-hidden text-ellipsis whitespace-nowrap mt-0.5">
-                              {p.name}
-                            </span>
-                          </div>
-                        ))}
-                        <span className="ml-1 text-xs text-white/25">
-                          {s.sceneCount > 0 && `· ${s.sceneCount} scene${s.sceneCount !== 1 ? 's' : ''}`}
-                        </span>
-                      </div>
-                    )}
+                          ))}
+                          <span className="ml-1 text-xs text-white/25">
+                            {s.sceneCount > 0 && `· ${s.sceneCount} scene${s.sceneCount !== 1 ? 's' : ''}`}
+                          </span>
+                        </div>
+                      )}
+                    </Card>
                   </button>
 
                   {/* Delete button — floats top-right, visible on hover */}
-                  <button
-                    onClick={(e) => handleDelete(e, s.id)}
-                    disabled={deletingId === s.id}
-                    title="Delete session"
-                    className="absolute top-3 right-3 opacity-0 group-hover/card:opacity-100 transition-opacity rounded-md px-2 py-1 text-xs text-white/30 hover:text-red-400 hover:bg-red-900/20 disabled:opacity-30"
-                  >
-                    {deletingId === s.id ? '…' : '🗑'}
-                  </button>
+                  <div className="absolute top-3 right-3 opacity-0 group-hover/card:opacity-100 transition-opacity">
+                    <Button
+                      variant="frame"
+                      className="text-xs px-2 py-1"
+                      onClick={(e) => handleDelete(e, s.id)}
+                      disabled={deletingId === s.id}
+                      title="Delete session"
+                    >
+                      {deletingId === s.id ? '…' : '🗑'}
+                    </Button>
+                  </div>
                 </div>
               ))}
           </div>
@@ -185,7 +195,7 @@ function LandingScreen({
   onLoadGame: () => void;
 }) {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950 flex flex-col items-center justify-center p-8">
+    <main className="min-h-screen bg-gradient-to-b from-[#12100a] via-[#1a1510] to-[#12100a] flex flex-col items-center justify-center p-8">
       {/* Decorative table ring */}
       <div className="relative mb-12 flex items-center justify-center">
         <div
@@ -226,7 +236,7 @@ function LandingScreen({
       </div>
 
       <div className="text-center mb-10 space-y-3">
-        <h1 className="text-5xl font-bold text-white tracking-tight">
+        <h1 className="text-5xl font-bold text-white tracking-tight font-[Cinzel]">
           The Council Table
         </h1>
         <p className="text-white/40 text-lg max-w-md mx-auto leading-relaxed">
@@ -235,18 +245,19 @@ function LandingScreen({
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 w-full max-w-sm">
-        <button
+        <Button
           onClick={onNewGame}
-          className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 py-4 text-base font-semibold text-white hover:from-blue-500 hover:to-purple-500 transition-all shadow-lg shadow-purple-900/30"
+          className="flex-1 py-4 text-base font-semibold"
         >
           New Game
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="frame"
           onClick={onLoadGame}
-          className="flex-1 rounded-xl border border-white/15 bg-white/5 py-4 text-base font-semibold text-white/80 hover:bg-white/10 hover:border-white/25 transition-all"
+          className="flex-1 py-4 text-base font-semibold"
         >
           Load Game
-        </button>
+        </Button>
       </div>
     </main>
   );
@@ -305,14 +316,15 @@ export default function Home() {
   // screen === 'setup'
   if (step === 1) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950 p-8">
+      <main className="min-h-screen bg-gradient-to-b from-[#12100a] via-[#1a1510] to-[#12100a] p-8">
         <div className="mb-6">
-          <button
+          <Button
+            variant="frame"
+            className="text-sm px-3 py-1"
             onClick={() => setScreen('landing')}
-            className="text-sm text-white/40 hover:text-white/70 underline underline-offset-2"
           >
             ← Back
-          </button>
+          </Button>
         </div>
         <SessionForm onNext={handleNext} />
       </main>
@@ -321,102 +333,109 @@ export default function Home() {
 
   // Step 2: Player Roster
   return (
-    <main className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950 p-8">
+    <main className="min-h-screen bg-gradient-to-b from-[#12100a] via-[#1a1510] to-[#12100a] p-8">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-white mb-2">The Council Table</h1>
+          <h1 className="text-4xl font-bold text-white mb-2 font-[Cinzel]">The Council Table</h1>
           <p className="text-white/50">
             Step 2 of 2 — Build your roster for{' '}
             <span className="text-white/80 italic">{config!.name}</span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-black/40 p-6 backdrop-blur-sm space-y-4">
-          <h2 className="text-lg font-semibold text-white">Players</h2>
+        <Card>
+          <CardHeader>
+            <CardTitle>Players</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {players.length === 0 && activeForm === 'none' && (
+              <p className="text-sm text-white/30 italic">No players yet. Add at least 2 to start.</p>
+            )}
 
-          {players.length === 0 && activeForm === 'none' && (
-            <p className="text-sm text-white/30 italic">No players yet. Add at least 2 to start.</p>
-          )}
-
-          {players.length > 0 && (
-            <div className="space-y-2">
-              {players.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between rounded-lg bg-white/5 px-4 py-2"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">{p.type === 'human' ? '👤' : '🤖'}</span>
-                    <div>
-                      <span className="font-medium text-white">{p.name}</span>
-                      <span className="ml-2 text-sm text-white/40">
-                        {p.type === 'human' ? 'Human' : 'AI'} &middot; {p.role}
-                      </span>
-                      {p.type === 'ai' && p.model && (
-                        <span className="ml-1 text-xs text-purple-400/60">({p.model})</span>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleRemovePlayer(p.id)}
-                    className="text-white/30 hover:text-red-400"
+            {players.length > 0 && (
+              <div className="space-y-2">
+                {players.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between rounded-lg bg-white/5 px-4 py-2"
                   >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+                    <div className="flex items-center gap-3">
+                      <span className="text-lg">{p.type === 'human' ? '👤' : '🤖'}</span>
+                      <div>
+                        <span className="font-medium text-white">{p.name}</span>
+                        <span className="ml-2 text-sm text-white/40">
+                          <Badge variant="outline" size="sm">{p.type === 'human' ? 'Human' : 'AI'}</Badge> &middot; {p.role}
+                        </span>
+                        {p.type === 'ai' && p.model && (
+                          <span className="ml-1 text-xs text-purple-400/60">({p.model})</span>
+                        )}
+                      </div>
+                    </div>
+                    <Button
+                      variant="frame"
+                      className="text-xs px-2 py-1"
+                      onClick={() => handleRemovePlayer(p.id)}
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
 
-          {activeForm === 'none' && (
-            <div className="flex gap-2">
-              <button
-                onClick={() => setActiveForm('human')}
-                className="flex-1 rounded-lg bg-blue-600/20 py-2 text-sm font-medium text-blue-400 hover:bg-blue-600/30 border border-blue-600/30"
-              >
-                + Add Human Player
-              </button>
-              <button
-                onClick={() => setActiveForm('ai')}
-                className="flex-1 rounded-lg bg-purple-600/20 py-2 text-sm font-medium text-purple-400 hover:bg-purple-600/30 border border-purple-600/30"
-              >
-                + Add AI Player
-              </button>
-            </div>
-          )}
+            {activeForm === 'none' && (
+              <div className="flex gap-2">
+                <Button
+                  variant="frame"
+                  className="flex-1 text-sm"
+                  onClick={() => setActiveForm('human')}
+                >
+                  + Add Human Player
+                </Button>
+                <Button
+                  variant="frame"
+                  className="flex-1 text-sm"
+                  onClick={() => setActiveForm('ai')}
+                >
+                  + Add AI Player
+                </Button>
+              </div>
+            )}
 
-          {activeForm === 'human' && (
-            <PlayerCreator
-              onAdd={handleAddPlayer}
-              onCancel={() => setActiveForm('none')}
-            />
-          )}
+            {activeForm === 'human' && (
+              <PlayerCreator
+                onAdd={handleAddPlayer}
+                onCancel={() => setActiveForm('none')}
+              />
+            )}
 
-          {activeForm === 'ai' && (
-            <AIPlayerCreator
-              genre={config!.genre}
-              setting={config!.setting}
-              existingPlayers={players.map((p) => ({ name: p.name, role: p.role }))}
-              onAdd={handleAddPlayer}
-              onCancel={() => setActiveForm('none')}
-            />
-          )}
-        </div>
+            {activeForm === 'ai' && (
+              <AIPlayerCreator
+                genre={config!.genre}
+                setting={config!.setting}
+                existingPlayers={players.map((p) => ({ name: p.name, role: p.role }))}
+                onAdd={handleAddPlayer}
+                onCancel={() => setActiveForm('none')}
+              />
+            )}
+          </CardContent>
+        </Card>
 
         <div className="flex items-center gap-4">
-          <button
+          <Button
+            variant="frame"
+            className="text-sm px-3 py-1"
             onClick={() => setStep(1)}
-            className="text-sm text-white/40 hover:text-white/70 underline underline-offset-2"
           >
             ← Back
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleStart}
             disabled={players.length < 2 || starting || activeForm !== 'none'}
-            className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 py-3 text-lg font-semibold text-white hover:from-blue-500 hover:to-purple-500 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="flex-1 text-lg py-3"
           >
             {starting ? 'Starting…' : `Start Session (${players.length} players)`}
-          </button>
+          </Button>
         </div>
       </div>
     </main>

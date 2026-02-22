@@ -2,6 +2,9 @@
 
 import { Scene } from '@/types';
 import { useEffect, useState } from 'react';
+import { Card, CardContent } from '@/components/ui/warcraftcn/card';
+import { Badge } from '@/components/ui/warcraftcn/badge';
+import { cn } from '@/lib/utils';
 
 interface SceneCardProps {
   scene: Scene;
@@ -34,23 +37,20 @@ export default function SceneCard({ scene, genre, isTransitioning }: SceneCardPr
       transition-all duration-700
       ${visible && !isTransitioning ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}
     `}>
-      <div className={`
-        max-w-lg w-full bg-gradient-to-br ${colorClass}
-        backdrop-blur-md border rounded-2xl px-5 py-3 shadow-2xl shadow-black/30
-      `}>
-        {/* Scene number badge */}
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
-            Scene {scene.sceneNumber}
-          </span>
-          <div className="flex-1 h-px bg-white/10" />
-        </div>
+      <Card data-size="sm" className={cn("max-w-lg w-full backdrop-blur-md", colorClass)}>
+        <CardContent>
+          {/* Scene number badge */}
+          <div className="flex items-center gap-2 mb-1.5">
+            <Badge variant="outline" size="sm">Scene {scene.sceneNumber}</Badge>
+            <div className="flex-1 h-px bg-white/10" />
+          </div>
 
-        {/* Scene description */}
-        <p className="text-sm text-white/80 leading-relaxed">
-          {scene.description}
-        </p>
-      </div>
+          {/* Scene description */}
+          <p className="text-sm text-white/80 leading-relaxed">
+            {scene.description}
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import TableSurface from './table/TableSurface';
 import PlayerAvatar from './table/PlayerAvatar';
 import AddPlayerSeat from './table/AddPlayerSeat';
 import DiceRollComponent from './table/DiceRoll';
+import { Badge } from '@/components/ui/warcraftcn/badge';
 
 interface TableProps {
   session: Session;
@@ -137,7 +138,7 @@ export function PhaseIndicator({
   };
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10">
+    <Badge variant="outline" className="flex items-center gap-2 backdrop-blur-md">
       {/* Phase dot */}
       <div className={`w-2 h-2 rounded-full ${
         deliberation.phase === 'resolving' ? 'bg-amber-400 animate-pulse'
@@ -162,6 +163,6 @@ export function PhaseIndicator({
           </span>
         </>
       )}
-    </div>
+    </Badge>
   );
 }

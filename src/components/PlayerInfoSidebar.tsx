@@ -2,6 +2,9 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Player, GameMessage, OceanScores } from '@/types';
+import { Button } from '@/components/ui/warcraftcn/button';
+import { Badge } from '@/components/ui/warcraftcn/badge';
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipTitle } from '@/components/ui/warcraftcn/tooltip';
 
 interface PlayerInfoSidebarProps {
   player: Player;
@@ -221,12 +224,7 @@ function MessageDetail({
     <div className="flex-1 flex flex-col min-h-0">
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
-        <button
-          onClick={onBack}
-          className="text-white/40 hover:text-white/70 text-xs transition-colors"
-        >
-          ← back
-        </button>
+        <Button variant="frame" className="text-xs px-2 py-0.5" onClick={onBack}>← back</Button>
         <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider">
           {config.icon} {config.label}
         </span>
@@ -242,21 +240,9 @@ function MessageDetail({
 
       {/* Prev / Next footer */}
       <div className="flex items-center justify-between px-3 py-2 border-t border-white/5">
-        <button
-          onClick={onPrev}
-          disabled={!hasPrev}
-          className="text-xs text-white/40 hover:text-white/70 disabled:text-white/15 disabled:cursor-default transition-colors"
-        >
-          ‹ prev
-        </button>
+        <Button variant="frame" className="text-xs px-2 py-0.5" onClick={onPrev} disabled={!hasPrev}>‹ prev</Button>
         <span className="text-[10px] text-white/30 font-mono">{position} / {total}</span>
-        <button
-          onClick={onNext}
-          disabled={!hasNext}
-          className="text-xs text-white/40 hover:text-white/70 disabled:text-white/15 disabled:cursor-default transition-colors"
-        >
-          next ›
-        </button>
+        <Button variant="frame" className="text-xs px-2 py-0.5" onClick={onNext} disabled={!hasNext}>next ›</Button>
       </div>
     </div>
   );
@@ -302,13 +288,8 @@ export default function PlayerInfoSidebar({ player, messages, notes, onClose }: 
     <div className="w-72 h-full flex flex-col bg-gray-900/50 backdrop-blur-md border-r border-white/10">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10">
-        <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider">Player Info</span>
-        <button
-          onClick={onClose}
-          className="text-white/30 hover:text-white/60 text-sm px-1 transition-colors"
-        >
-          ✕
-        </button>
+        <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider font-[Cinzel]">Player Info</span>
+        <Button variant="frame" className="text-sm px-1" onClick={onClose}>✕</Button>
       </div>
 
       {/* Player identity */}
@@ -320,20 +301,14 @@ export default function PlayerInfoSidebar({ player, messages, notes, onClose }: 
             <div className="text-white/50 text-xs">{player.role} · Lvl {player.level}</div>
           </div>
         </div>
-        <span className={`
-          inline-block text-[9px] font-bold uppercase tracking-wider mt-1 px-1.5 py-0.5 rounded
-          ${player.type === 'ai'
-            ? 'bg-purple-500/15 text-purple-400/70'
-            : 'bg-blue-500/15 text-blue-400/70'
-          }
-        `}>
+        <Badge variant="outline" size="sm" className={player.type === 'ai' ? 'text-purple-400/70' : 'text-blue-400/70'}>
           {player.type === 'ai' ? player.model || 'AI' : 'Human'}
-        </span>
+        </Badge>
       </div>
 
       {/* HP */}
       <div className="px-4 py-2.5 border-b border-white/5">
-        <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5">Health</div>
+        <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5 font-[Cinzel]">Health</div>
         <div className="flex items-center gap-2">
           <div className="flex-1 h-2 rounded-full bg-gray-700/60 overflow-hidden">
             <div
@@ -349,13 +324,20 @@ export default function PlayerInfoSidebar({ player, messages, notes, onClose }: 
 
       {/* Inventory */}
       <div className="px-4 py-2.5 border-b border-white/5">
-        <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5">Inventory</div>
+        <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5 font-[Cinzel]">Inventory</div>
         {player.inventory.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {player.inventory.map(item => (
-              <span key={item} className="text-xs bg-white/10 rounded px-1.5 py-0.5 text-white/60">
-                {item}
-              </span>
+              <Tooltip key={item}>
+                <TooltipTrigger asChild>
+                  <div>
+                    <Badge variant="outline" size="sm">{item}</Badge>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent variant="uncommon">
+                  <TooltipTitle>{item}</TooltipTitle>
+                </TooltipContent>
+              </Tooltip>
             ))}
           </div>
         ) : (
@@ -366,7 +348,7 @@ export default function PlayerInfoSidebar({ player, messages, notes, onClose }: 
       {/* OCEAN Personality — Radar Chart */}
       <div className="px-4 py-2.5 border-b border-white/5">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider">Personality</span>
+          <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider font-[Cinzel]">Personality</span>
           {player.actionsObserved > 0 && (
             <span className="text-[10px] text-white/30">{player.actionsObserved} obs.</span>
           )}
@@ -383,7 +365,7 @@ export default function PlayerInfoSidebar({ player, messages, notes, onClose }: 
       {/* Therapist Notes */}
       {notes && (
         <div className="px-4 py-2.5 border-b border-white/5">
-          <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5">Notes</div>
+          <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5 font-[Cinzel]">Notes</div>
           <p className="text-xs text-white/45 leading-snug italic">
             {notes}
           </p>
@@ -406,7 +388,7 @@ export default function PlayerInfoSidebar({ player, messages, notes, onClose }: 
         <div className="flex-1 flex flex-col min-h-0">
           <div className="px-4 py-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider">Activity</span>
+              <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider font-[Cinzel]">Activity</span>
               <span className="text-[10px] text-white/30">{playerMessages.length}</span>
             </div>
           </div>
