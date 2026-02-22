@@ -6,7 +6,7 @@ interface SpeechBubbleProps {
   content: string;
   playerName: string;
   position: 'top' | 'bottom' | 'left' | 'right';
-  variant: 'speech' | 'thought' | 'action' | 'vote';
+  variant: 'speech' | 'thought' | 'action' | 'vote' | 'thinking' | 'error';
   isNew?: boolean;
   onFadeComplete?: () => void;
 }
@@ -26,17 +26,23 @@ export default function SpeechBubble({
     // Animate in
     const showTimer = setTimeout(() => setVisible(true), 50);
 
-    // Auto-fade after duration
-    const fadeTimer = setTimeout(() => {
-      setFading(true);
-      setTimeout(() => {
-        onFadeComplete?.();
-      }, 500);
-    }, variant === 'thought' ? 6000 : 8000);
+    // Don't auto-fade thinking/error bubbles — they persist until state changes
+    const noAutoFade = variant === 'thinking' || variant === 'error';
+    let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+
+    if (!noAutoFade) {
+      const duration = variant === 'thought' ? 6000 : 8000;
+      fadeTimer = setTimeout(() => {
+        setFading(true);
+        setTimeout(() => {
+          onFadeComplete?.();
+        }, 500);
+      }, duration);
+    }
 
     return () => {
       clearTimeout(showTimer);
-      clearTimeout(fadeTimer);
+      if (fadeTimer) clearTimeout(fadeTimer);
     };
   }, [variant, onFadeComplete]);
 
@@ -60,17 +66,48 @@ export default function SpeechBubble({
           {playerName}
         </span>
 
+        {/* Thinking indicator (animated dots) */}
+        {variant === 'thinking' && (
+          <ThinkingDots />
+        )}
+
+        {/* Error indicator */}
+        {variant === 'error' && (
+          <div className="flex items-center gap-1.5">
+            <span className="text-red-400 text-base">✗</span>
+            <span className="text-red-300/80 text-xs">{content || 'Provider failed'}</span>
+          </div>
+        )}
+
         {/* Content with typewriter effect for new messages */}
-        <TypewriterText text={content} animate={isNew && variant !== 'vote'} />
+        {variant !== 'thinking' && variant !== 'error' && (
+          <TypewriterText text={content} animate={isNew && variant !== 'vote'} />
+        )}
 
         {/* Tail */}
         <BubbleTail position={position} variant={variant} />
       </div>
 
       {/* Thought bubble dots */}
-      {variant === 'thought' && (
+      {(variant === 'thought' || variant === 'thinking' || variant === 'error') && (
         <ThoughtDots position={position} />
       )}
+    </div>
+  );
+}
+
+// ─── Thinking Dots (animated loading) ──────────────────────────────
+
+function ThinkingDots() {
+  return (
+    <div className="flex items-center gap-1 py-0.5">
+      {[0, 1, 2].map(i => (
+        <div
+          key={i}
+          className="w-2 h-2 rounded-full bg-white/40 animate-bounce"
+          style={{ animationDelay: `${i * 200}ms`, animationDuration: '1s' }}
+        />
+      ))}
     </div>
   );
 }
@@ -105,7 +142,7 @@ function TypewriterText({ text, animate }: { text: string; animate: boolean }) {
 // ─── Bubble Tail ───────────────────────────────────────────────────
 
 function BubbleTail({ position, variant }: { position: string; variant: string }) {
-  if (variant === 'thought') return null;
+  if (variant === 'thought' || variant === 'thinking' || variant === 'error') return null;
 
   const tailColor = variant === 'speech' ? 'border-white/90'
     : variant === 'vote' ? 'border-emerald-400/90'
@@ -155,6 +192,10 @@ function getBubbleStyles(variant: string): string {
   switch (variant) {
     case 'thought':
       return 'bg-white/10 backdrop-blur-md text-white/70 border border-white/10 italic rounded-[20px]';
+    case 'thinking':
+      return 'bg-white/10 backdrop-blur-md text-white/70 border border-white/10 rounded-[20px]';
+    case 'error':
+      return 'bg-red-900/30 backdrop-blur-md text-red-200 border border-red-500/30 rounded-[20px]';
     case 'speech':
       return 'bg-white/90 text-gray-900 shadow-lg shadow-black/20';
     case 'vote':

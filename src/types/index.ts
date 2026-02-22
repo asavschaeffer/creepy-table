@@ -32,9 +32,7 @@ export interface Player {
   type: 'human' | 'ai';
   model?: string; // e.g. 'claude-sonnet-4-6', 'gemini-2.5-flash'
   role: string;
-  stats: PlayerStats;
   inventory: string[];
-  personality: string;
   hp: number;
   maxHp: number;
   level: number;
@@ -42,15 +40,6 @@ export interface Player {
   ocean: OceanScores;
   // Tracks number of actions observed for scoring confidence
   actionsObserved: number;
-}
-
-export interface PlayerStats {
-  str: number;
-  dex: number;
-  con: number;
-  int: number;
-  wis: number;
-  cha: number;
 }
 
 /**
@@ -93,11 +82,9 @@ export type MessageMetadata = DiceRollData | VoteData | ProposalData | SceneTran
 
 export interface DiceRollData {
   kind: 'dice_roll';
-  stat: keyof PlayerStats;
   dc: number;
   roll: number;       // raw d20 roll (1-20)
-  modifier: number;   // stat modifier
-  total: number;      // roll + modifier
+  total: number;      // same as roll (no modifiers)
   success: boolean;
 }
 
@@ -231,6 +218,14 @@ export const AVAILABLE_MODELS: AIModel[] = [
   { id: 'gemini-2.5-flash', provider: 'google', label: 'Gemini 2.5 Flash' },
 ];
 
+// ─── Player Status (real-time UI state) ────────────────────────────
+
+export interface PlayerStatus {
+  status: 'thinking' | 'speaking' | 'error' | 'idle';
+  error?: string;
+  timestamp: number;
+}
+
 // ─── Utility ───────────────────────────────────────────────────────
 
 export const DEFAULT_OCEAN: OceanScores = {
@@ -239,15 +234,6 @@ export const DEFAULT_OCEAN: OceanScores = {
   extraversion: 50,
   agreeableness: 50,
   neuroticism: 50,
-};
-
-export const DEFAULT_STATS: PlayerStats = {
-  str: 10,
-  dex: 10,
-  con: 10,
-  int: 10,
-  wis: 10,
-  cha: 10,
 };
 
 export const DEFAULT_SESSION_CONFIG: SessionConfig = {
@@ -264,6 +250,4 @@ export const DEFAULT_DELIBERATION: DeliberationState = {
   running: false,
 };
 
-export function statModifier(stat: number): number {
-  return Math.floor((stat - 10) / 2);
-}
+

@@ -85,14 +85,7 @@ export default function DiceRoll({ diceRoll, playerName, onComplete }: DiceRollP
           <div className="flex flex-col items-center gap-1 animate-fadeIn">
             <div className="text-sm text-white/80 font-mono">
               <span className="text-white font-bold">{diceRoll.roll}</span>
-              <span className="text-white/50"> + </span>
-              <span className="text-blue-300">{diceRoll.modifier}</span>
-              <span className="text-white/30 text-xs"> ({diceRoll.stat.toUpperCase()})</span>
-              <span className="text-white/50"> = </span>
-              <span className={`font-bold ${diceRoll.success ? 'text-emerald-300' : 'text-red-300'}`}>
-                {diceRoll.total}
-              </span>
-              <span className="text-white/40"> vs DC </span>
+              <span className="text-white/40"> (d20) vs DC </span>
               <span className="text-white/70">{diceRoll.dc}</span>
             </div>
 

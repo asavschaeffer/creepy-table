@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { Session, GameMessage, DiceRollData } from '@/types';
+import { Session, Player, GameMessage, DiceRollData, PlayerStatus } from '@/types';
 import Table from '@/components/Table';
 import Sidebar from '@/components/Sidebar';
+import PlayerInfoSidebar from '@/components/PlayerInfoSidebar';
+import AddPlayerModal from '@/components/AddPlayerModal';
 
 // ─── State Management ──────────────────────────────────────────────
 
@@ -14,12 +16,19 @@ type SessionAction =
   | { type: 'SET_DICE_ROLL'; roll: DiceRollData; playerName: string }
   | { type: 'CLEAR_DICE_ROLL' }
   | { type: 'SET_ERROR'; error: string }
-  | { type: 'CLEAR_ERROR' };
+  | { type: 'CLEAR_ERROR' }
+  | { type: 'SET_PLAYER_STATUS'; playerId: string; status: 'thinking' | 'speaking' | 'error' | 'idle'; error?: string }
+  | { type: 'CLEAR_PLAYER_STATUS'; playerId: string }
+  | { type: 'OCEAN_UPDATED'; playerId: string }
+  | { type: 'CLEAR_OCEAN_UPDATE'; playerId: string };
 
 interface SessionState {
   session: Session | null;
   activeDiceRoll: { roll: DiceRollData; playerName: string } | null;
   error: string | null;
+  playerStatuses: Record<string, PlayerStatus>;
+  /** playerId → timestamp of most recent OCEAN assessment */
+  recentOceanUpdates: Record<string, number>;
 }
 
 function sessionReducer(state: SessionState, action: SessionAction): SessionState {
@@ -43,6 +52,34 @@ function sessionReducer(state: SessionState, action: SessionAction): SessionStat
       return { ...state, error: action.error };
     case 'CLEAR_ERROR':
       return { ...state, error: null };
+    case 'SET_PLAYER_STATUS':
+      return {
+        ...state,
+        playerStatuses: {
+          ...state.playerStatuses,
+          [action.playerId]: {
+            status: action.status,
+            error: action.error,
+            timestamp: Date.now(),
+          },
+        },
+      };
+    case 'CLEAR_PLAYER_STATUS': {
+      const { [action.playerId]: _, ...rest } = state.playerStatuses;
+      return { ...state, playerStatuses: rest };
+    }
+    case 'OCEAN_UPDATED':
+      return {
+        ...state,
+        recentOceanUpdates: {
+          ...state.recentOceanUpdates,
+          [action.playerId]: Date.now(),
+        },
+      };
+    case 'CLEAR_OCEAN_UPDATE': {
+      const { [action.playerId]: _, ...rest } = state.recentOceanUpdates;
+      return { ...state, recentOceanUpdates: rest };
+    }
     default:
       return state;
   }
@@ -58,9 +95,13 @@ export default function SessionPage() {
     session: null,
     activeDiceRoll: null,
     error: null,
+    playerStatuses: {},
+    recentOceanUpdates: {},
   });
 
   const [currentHumanId, setCurrentHumanId] = useState<string | null>(null);
+  const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [showAddPlayer, setShowAddPlayer] = useState(false);
   const [started, setStarted] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
 
@@ -102,6 +143,10 @@ export default function SessionPage() {
       try {
         const message: GameMessage = JSON.parse(event.data);
         dispatch({ type: 'ADD_MESSAGE', message });
+        // Clear thinking/speaking status when we get an actual message from a player
+        if (message.playerId && (message.type === 'think' || message.type === 'speak' || message.type === 'vote')) {
+          dispatch({ type: 'CLEAR_PLAYER_STATUS', playerId: message.playerId });
+        }
       } catch {
         // ignore malformed events
       }
@@ -124,8 +169,25 @@ export default function SessionPage() {
 
     es.addEventListener('state_update', (event) => {
       try {
-        // Refetch full session on state updates to stay in sync
         const data = JSON.parse(event.data);
+        // Track per-player thinking/error states
+        if (data.currentPlayer && data.step) {
+          if (data.step === 'thinking' || data.step === 'speaking') {
+            dispatch({
+              type: 'SET_PLAYER_STATUS',
+              playerId: data.currentPlayer,
+              status: data.step,
+            });
+          } else if (data.step === 'error') {
+            dispatch({
+              type: 'SET_PLAYER_STATUS',
+              playerId: data.currentPlayer,
+              status: 'error',
+              error: data.error || 'Provider failed',
+            });
+          }
+        }
+        // Refetch full session on state updates to stay in sync
         if (data.status || data.phase) {
           fetchSession();
         }
@@ -144,6 +206,34 @@ export default function SessionPage() {
 
     es.addEventListener('proposal_detected', () => {
       fetchSession();
+    });
+
+    es.addEventListener('ocean_update', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.playerId) {
+          dispatch({ type: 'OCEAN_UPDATED', playerId: data.playerId });
+          // Clear the "recently assessed" indicator after 4 seconds
+          setTimeout(() => {
+            dispatch({ type: 'CLEAR_OCEAN_UPDATE', playerId: data.playerId });
+          }, 4000);
+        }
+      } catch {
+        // ignore
+      }
+      fetchSession();
+    });
+
+    es.addEventListener('game_error', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.error) {
+          dispatch({ type: 'SET_ERROR', error: data.error });
+          fetchSession();
+        }
+      } catch {
+        // ignore
+      }
     });
 
     es.addEventListener('error', () => {
@@ -242,6 +332,23 @@ export default function SessionPage() {
     fetchSession();
   };
 
+  const addPlayer = async (player: Player) => {
+    if (!state.session) return;
+    try {
+      await fetch('/api/session', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: sessionId,
+          players: [...state.session.players, player],
+        }),
+      });
+      fetchSession();
+    } catch (err) {
+      dispatch({ type: 'SET_ERROR', error: err instanceof Error ? err.message : 'Failed to add player' });
+    }
+  };
+
   // ─── Render ──────────────────────────────────────────────────────
 
   if (!state.session) {
@@ -252,7 +359,7 @@ export default function SessionPage() {
     );
   }
 
-  const { session, activeDiceRoll, error } = state;
+  const { session, activeDiceRoll, error, playerStatuses, recentOceanUpdates } = state;
   const humanPlayers = session.players.filter(p => p.type === 'human');
 
   return (
@@ -319,21 +426,34 @@ export default function SessionPage() {
       </header>
 
       {/* Main content */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* Player info sidebar (left) — overlaid */}
+        {selectedPlayerId && (
+          <div className="absolute left-0 top-0 bottom-0 z-40">
+            <PlayerInfoSidebar
+              player={session.players.find(p => p.id === selectedPlayerId)!}
+              messages={session.messages}
+              onClose={() => setSelectedPlayerId(null)}
+            />
+          </div>
+        )}
+
         {/* Table area */}
         <div className="flex-1 flex items-center justify-center p-4 overflow-hidden">
           <Table
             session={session}
             activeDiceRoll={activeDiceRoll}
+            playerStatuses={playerStatuses}
+            recentOceanUpdates={recentOceanUpdates}
             onDiceRollComplete={() => dispatch({ type: 'CLEAR_DICE_ROLL' })}
             onPlayerClick={(id) => {
-              // Could open player detail or focus
-              console.log('Player clicked:', id);
+              setSelectedPlayerId(prev => prev === id ? null : id);
             }}
+            onAddPlayer={() => setShowAddPlayer(true)}
           />
         </div>
 
-        {/* Sidebar */}
+        {/* Sidebar (right) */}
         <Sidebar
           session={session}
           currentHumanId={currentHumanId}
@@ -344,6 +464,17 @@ export default function SessionPage() {
           onSpeedChange={setSpeed}
         />
       </div>
+
+      {/* Add player modal */}
+      {showAddPlayer && (
+        <AddPlayerModal
+          genre={session.genre}
+          setting={session.setting}
+          existingPlayers={session.players.map(p => ({ name: p.name, role: p.role }))}
+          onAdd={addPlayer}
+          onClose={() => setShowAddPlayer(false)}
+        />
+      )}
     </div>
   );
 }

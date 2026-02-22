@@ -58,7 +58,23 @@ export async function startGame(sessionId: string): Promise<void> {
   session.deliberation = { ...DEFAULT_DELIBERATION, phase: 'scene_presented', running: true };
 
   // Generate opening scene
-  const scene = await generateOpeningScene(session);
+  let scene;
+  try {
+    scene = await generateOpeningScene(session);
+  } catch (err) {
+    const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+    console.error(`[Game] Failed to generate opening scene:`, errorDetail);
+    const errorMsg = msg(
+      'system',
+      `[AI Error] Failed to generate opening scene: ${errorDetail}`
+    );
+    addMessage(session, errorMsg);
+    broadcastSSE(session.id, 'game_error', { error: errorDetail });
+    session.status = 'paused';
+    session.deliberation.running = false;
+    setSession(session);
+    return;
+  }
   session.currentScene = scene;
 
   // Announce scene
@@ -98,10 +114,12 @@ export async function runDeliberationLoop(sessionId: string): Promise<void> {
     if (!freshSession || !freshSession.deliberation.running) return;
 
     freshSession.deliberation.currentRound = round;
+    if (round > 1) freshSession.deliberation.currentPlayerIndex = 0;
     setSession(freshSession);
 
-    // Each player takes a turn
-    for (let i = 0; i < freshSession.players.length; i++) {
+    // Each player takes a turn (resume from where we left off)
+    const startIndex = freshSession.deliberation.currentPlayerIndex || 0;
+    for (let i = startIndex; i < freshSession.players.length; i++) {
       const currentSession = getSession(sessionId);
       if (!currentSession || !currentSession.deliberation.running) return;
 
@@ -133,7 +151,31 @@ export async function runDeliberationLoop(sessionId: string): Promise<void> {
       await delay(baseDelay * 0.5);
 
       // Generate thought
-      const thought = await generatePlayerThought(player, currentSession);
+      let thought: string;
+      try {
+        thought = await generatePlayerThought(player, currentSession);
+      } catch (err) {
+        const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+        console.error(`[Deliberation] AI thought generation failed for ${player.name}:`, errorDetail);
+        // Broadcast error state for this player
+        broadcastSSE(sessionId, 'state_update', {
+          phase: 'deliberating',
+          currentPlayer: player.id,
+          step: 'error',
+          error: errorDetail,
+        });
+        // Add error message to the message log
+        const errorMsg = msg(
+          'system',
+          `[AI Error] ${player.name}'s provider failed: ${errorDetail}`,
+          player.id,
+          player.name
+        );
+        addMessage(currentSession, errorMsg);
+        setSession(currentSession);
+        await delay(baseDelay);
+        continue; // Skip this player's turn
+      }
       const thoughtMsg = msg('think', thought, player.id, player.name);
       addMessage(currentSession, thoughtMsg);
 
@@ -148,7 +190,29 @@ export async function runDeliberationLoop(sessionId: string): Promise<void> {
         step: 'speaking',
       });
 
-      const speech = await generatePlayerSpeech(player, currentSession, thought);
+      let speech: string;
+      try {
+        speech = await generatePlayerSpeech(player, currentSession, thought);
+      } catch (err) {
+        const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+        console.error(`[Deliberation] AI speech generation failed for ${player.name}:`, errorDetail);
+        broadcastSSE(sessionId, 'state_update', {
+          phase: 'deliberating',
+          currentPlayer: player.id,
+          step: 'error',
+          error: errorDetail,
+        });
+        const errorMsg = msg(
+          'system',
+          `[AI Error] ${player.name}'s provider failed: ${errorDetail}`,
+          player.id,
+          player.name
+        );
+        addMessage(currentSession, errorMsg);
+        setSession(currentSession);
+        await delay(baseDelay);
+        continue; // Skip the rest of this player's turn
+      }
       const speechMsg = msg('speak', speech, player.id, player.name);
       addMessage(currentSession, speechMsg);
 
@@ -342,17 +406,72 @@ async function runVoting(sessionId: string): Promise<boolean> {
 
     await delay(voteDelay);
 
+    // Broadcast thinking state for this voter
+    broadcastSSE(sessionId, 'state_update', {
+      phase: 'proposal_active',
+      currentPlayer: player.id,
+      step: 'thinking',
+    });
+
     // Generate thought about the proposal
-    const thought = await generatePlayerThought(player, currentSession);
+    let thought: string;
+    try {
+      thought = await generatePlayerThought(player, currentSession);
+    } catch (err) {
+      const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+      console.error(`[Voting] AI thought generation failed for ${player.name}:`, errorDetail);
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'proposal_active',
+        currentPlayer: player.id,
+        step: 'error',
+        error: errorDetail,
+      });
+      const errorMsg = msg(
+        'system',
+        `[AI Error] ${player.name}'s provider failed during vote: ${errorDetail}`,
+        player.id,
+        player.name
+      );
+      addMessage(currentSession, errorMsg);
+      // Default to approve on failure to not block the game
+      currentSession.currentProposal!.votes[player.id] = 'approve';
+      setSession(currentSession);
+      continue;
+    }
     const thoughtMsg = msg('think', thought, player.id, player.name);
     addMessage(currentSession, thoughtMsg);
 
     // Generate vote
-    const { vote, reasoning } = await generatePlayerVote(
-      player,
-      { action: proposal.action, playerName: proposal.playerName },
-      currentSession
-    );
+    let vote: 'approve' | 'reject';
+    let reasoning: string;
+    try {
+      const voteResult = await generatePlayerVote(
+        player,
+        { action: proposal.action, playerName: proposal.playerName },
+        currentSession
+      );
+      vote = voteResult.vote;
+      reasoning = voteResult.reasoning;
+    } catch (err) {
+      const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+      console.error(`[Voting] AI vote generation failed for ${player.name}:`, errorDetail);
+      broadcastSSE(sessionId, 'state_update', {
+        phase: 'proposal_active',
+        currentPlayer: player.id,
+        step: 'error',
+        error: errorDetail,
+      });
+      const errorMsg = msg(
+        'system',
+        `[AI Error] ${player.name}'s provider failed during vote: ${errorDetail}`,
+        player.id,
+        player.name
+      );
+      addMessage(currentSession, errorMsg);
+      // Default to approve on failure
+      vote = 'approve';
+      reasoning = '(AI provider error — defaulted to approve)';
+    }
 
     currentSession.currentProposal!.votes[player.id] = vote;
 
@@ -481,7 +600,7 @@ async function resolveAndAdvance(sessionId: string): Promise<void> {
   // Add the resolution messages to session
   const diceMsg = msg(
     'dice_roll',
-    `${proposal.playerName} rolls: ${diceRoll.roll} (d20) + ${diceRoll.modifier} (${diceRoll.stat.toUpperCase()}) = ${diceRoll.total} vs DC ${diceRoll.dc} — ${diceRoll.success ? 'SUCCESS!' : 'FAILURE!'}`,
+    `${proposal.playerName} rolls: ${diceRoll.roll} (d20) = ${diceRoll.total} vs DC ${diceRoll.dc} — ${diceRoll.success ? 'SUCCESS!' : 'FAILURE!'}`,
     null,
     'DM',
     diceRoll
@@ -523,7 +642,23 @@ async function resolveAndAdvance(sessionId: string): Promise<void> {
   await flushToLongTerm(session);
 
   // Generate next scene
-  const nextScene = await generateNextScene(session, outcome);
+  let nextScene;
+  try {
+    nextScene = await generateNextScene(session, outcome);
+  } catch (err) {
+    const errorDetail = err instanceof Error ? err.message : 'Unknown AI error';
+    console.error(`[Game] Failed to generate next scene:`, errorDetail);
+    const errorMsg = msg(
+      'system',
+      `[AI Error] Failed to generate next scene: ${errorDetail}`
+    );
+    addMessage(session, errorMsg);
+    broadcastSSE(session.id, 'game_error', { error: errorDetail });
+    session.status = 'paused';
+    session.deliberation.running = false;
+    setSession(session);
+    return;
+  }
   session.currentScene = nextScene;
 
   const sceneMsg = msg('scene_start', nextScene.description);

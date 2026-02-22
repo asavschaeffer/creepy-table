@@ -1,16 +1,19 @@
 'use client';
 
-import { Session, GameMessage, DeliberationState, DiceRollData } from '@/types';
+import { Session, GameMessage, DeliberationState, DiceRollData, PlayerStatus } from '@/types';
 import TableSurface from './table/TableSurface';
 import PlayerAvatar from './table/PlayerAvatar';
-import SceneCard from './table/SceneCard';
+import AddPlayerSeat from './table/AddPlayerSeat';
 import DiceRollComponent from './table/DiceRoll';
 
 interface TableProps {
   session: Session;
   activeDiceRoll: { roll: DiceRollData; playerName: string } | null;
+  playerStatuses: Record<string, PlayerStatus>;
+  recentOceanUpdates: Record<string, number>;
   onDiceRollComplete: () => void;
   onPlayerClick: (playerId: string) => void;
+  onAddPlayer: () => void;
 }
 
 /**
@@ -20,8 +23,8 @@ interface TableProps {
 function getPlayerPosition(index: number, total: number): { x: number; y: number } {
   // Start from top, go clockwise
   const angle = (index / total) * 2 * Math.PI - Math.PI / 2;
-  const radiusX = 42; // % from center
-  const radiusY = 42;
+  const radiusX = 44; // wider for elliptical table
+  const radiusY = 40;
   return {
     x: 50 + radiusX * Math.cos(angle),
     y: 50 + radiusY * Math.sin(angle),
@@ -56,59 +59,67 @@ function getLatestBubbles(
 export default function Table({
   session,
   activeDiceRoll,
+  playerStatuses,
+  recentOceanUpdates,
   onDiceRollComplete,
   onPlayerClick,
+  onAddPlayer,
 }: TableProps) {
   const { players, currentScene, messages, deliberation } = session;
   const activePlayerId = players[deliberation.currentPlayerIndex]?.id;
 
+  // Total seats = players + 1 for the "add" seat, so spacing is even
+  const totalSeats = players.length + 1;
+
   return (
-    <div className="relative w-full max-w-2xl mx-auto">
-      <TableSurface genre={session.genre}>
-        {/* Scene card in the center */}
-        {currentScene && !activeDiceRoll && (
-          <SceneCard
-            scene={currentScene}
-            genre={session.genre}
-          />
-        )}
+    <div className="relative w-full max-w-xl mx-auto">
+      {/* Phase indicator - above the table */}
+      <div className="flex justify-center mb-2 z-30 relative">
+        <PhaseIndicator deliberation={deliberation} players={players} />
+      </div>
 
-        {/* Dice roll animation */}
-        {activeDiceRoll && (
-          <DiceRollComponent
-            diceRoll={activeDiceRoll.roll}
-            playerName={activeDiceRoll.playerName}
-            onComplete={onDiceRollComplete}
-          />
-        )}
+      <div className="relative">
+        <TableSurface genre={session.genre}>
+          {/* Dice roll animation */}
+          {activeDiceRoll && (
+            <DiceRollComponent
+              diceRoll={activeDiceRoll.roll}
+              playerName={activeDiceRoll.playerName}
+              onComplete={onDiceRollComplete}
+            />
+          )}
+        </TableSurface>
 
-        {/* Phase indicator */}
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30">
-          <PhaseIndicator deliberation={deliberation} players={players} />
-        </div>
-      </TableSurface>
+        {/* Players positioned around the table */}
+        {players.map((player, i) => {
+          const position = getPlayerPosition(i, totalSeats);
+          const bubbles = getLatestBubbles(messages, player.id);
+          const voteStatus = session.currentProposal?.votes[player.id];
 
-      {/* Players positioned around the table */}
-      {players.map((player, i) => {
-        const position = getPlayerPosition(i, players.length);
-        const bubbles = getLatestBubbles(messages, player.id);
-        const voteStatus = session.currentProposal?.votes[player.id];
+          return (
+            <PlayerAvatar
+              key={player.id}
+              player={player}
+              position={position}
+              isActive={player.id === activePlayerId}
+              currentStep={player.id === activePlayerId ? deliberation.currentStep : 'waiting'}
+              latestThought={bubbles.thought}
+              latestSpeech={bubbles.speech}
+              latestVote={bubbles.vote}
+              voteStatus={voteStatus}
+              playerStatus={playerStatuses[player.id]}
+              recentlyAssessed={!!recentOceanUpdates[player.id]}
+              onClick={() => onPlayerClick(player.id)}
+            />
+          );
+        })}
 
-        return (
-          <PlayerAvatar
-            key={player.id}
-            player={player}
-            position={position}
-            isActive={player.id === activePlayerId}
-            currentStep={player.id === activePlayerId ? deliberation.currentStep : 'waiting'}
-            latestThought={bubbles.thought}
-            latestSpeech={bubbles.speech}
-            latestVote={bubbles.vote}
-            voteStatus={voteStatus}
-            onClick={() => onPlayerClick(player.id)}
-          />
-        );
-      })}
+        {/* Add player seat — always the last position */}
+        <AddPlayerSeat
+          position={getPlayerPosition(players.length, totalSeats)}
+          onClick={onAddPlayer}
+        />
+      </div>
     </div>
   );
 }

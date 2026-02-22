@@ -186,23 +186,31 @@ function MessageLog({
 }) {
   return (
     <div ref={logRef} className="flex-1 overflow-y-auto p-3 space-y-2 scrollbar-thin">
-      {messages.map((msg) => (
-        <div key={msg.id} className="flex gap-2 text-sm">
-          <span className="flex-shrink-0 w-5 text-center">
-            {MESSAGE_ICONS[msg.type] || '·'}
-          </span>
-          <div className="min-w-0">
-            {msg.playerName !== 'DM' && msg.type !== 'system' && (
-              <span className="font-medium text-white/60 text-xs">
-                {msg.playerName}:{' '}
-              </span>
-            )}
-            <span className={MESSAGE_COLORS[msg.type] || 'text-white/60'}>
-              {msg.content}
+      {messages.map((msg) => {
+        const isAIError = msg.type === 'system' && msg.content.startsWith('[AI Error]');
+        return (
+          <div key={msg.id} className={`flex gap-2 text-sm ${isAIError ? 'bg-red-900/20 border border-red-500/20 rounded-lg px-2 py-1.5 -mx-1' : ''}`}>
+            <span className="flex-shrink-0 w-5 text-center">
+              {isAIError ? '⚠️' : MESSAGE_ICONS[msg.type] || '·'}
             </span>
+            <div className="min-w-0">
+              {msg.playerName !== 'DM' && msg.type !== 'system' && (
+                <span className="font-medium text-white/60 text-xs">
+                  {msg.playerName}:{' '}
+                </span>
+              )}
+              {isAIError && msg.playerName && msg.playerName !== 'DM' && (
+                <span className="font-medium text-red-300/60 text-xs">
+                  {msg.playerName}:{' '}
+                </span>
+              )}
+              <span className={isAIError ? 'text-red-300/80 text-xs' : (MESSAGE_COLORS[msg.type] || 'text-white/60')}>
+                {isAIError ? msg.content.replace('[AI Error] ', '') : msg.content}
+              </span>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
       {messages.length === 0 && (
         <div className="text-center text-white/20 text-sm py-8">
           Waiting for the game to begin...
@@ -251,7 +259,7 @@ function HistoryPanel({ history }: { history: HistoryEntry[] }) {
                 </div>
                 {entry.diceRoll && (
                   <div className="text-xs text-yellow-300/50 font-mono">
-                    Roll: {entry.diceRoll.roll} + {entry.diceRoll.modifier} = {entry.diceRoll.total} vs DC {entry.diceRoll.dc}
+                    Roll: {entry.diceRoll.roll} (d20) vs DC {entry.diceRoll.dc}
                     {' '}({entry.diceRoll.success ? 'Pass' : 'Fail'})
                   </div>
                 )}

@@ -26,13 +26,13 @@
       "maxHp": 10,
       "level": 1,
       "ocean": {
-        "openness": 50,
-        "conscientiousness": 50,
-        "extraversion": 51,
-        "agreeableness": 51,
-        "neuroticism": 50
+        "openness": 50.989999999999995,
+        "conscientiousness": 50.98,
+        "extraversion": 54.910000000000004,
+        "agreeableness": 51.96,
+        "neuroticism": 49.98
       },
-      "actionsObserved": 1
+      "actionsObserved": 7
     },
     {
       "id": "b1f4a598-a055-418d-b5de-29664c52f101",
@@ -59,21 +59,133 @@
       "level": 1,
       "ocean": {
         "openness": 50,
-        "conscientiousness": 50,
-        "extraversion": 50,
-        "agreeableness": 50,
-        "neuroticism": 50
+        "conscientiousness": 49,
+        "extraversion": 51,
+        "agreeableness": 49,
+        "neuroticism": 51
       },
-      "actionsObserved": 0
+      "actionsObserved": 1
+    },
+    {
+      "id": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "name": "Dorin",
+      "type": "ai",
+      "model": "claude-sonnet-4-6",
+      "role": "Alchemist",
+      "inventory": [
+        "Herbs",
+        "Notebook",
+        "Healing Salve"
+      ],
+      "hp": 10,
+      "maxHp": 10,
+      "level": 1,
+      "ocean": {
+        "openness": 51,
+        "conscientiousness": 53,
+        "extraversion": 52,
+        "agreeableness": 49,
+        "neuroticism": 51
+      },
+      "actionsObserved": 1
     }
   ],
   "currentScene": {
-    "id": "scene_1771714916744",
-    "description": "# The Tarnished Flagon — A Night of Restless Omens\n\nRain hammers the cobblestones outside the *Tarnished Flagon*, a squat, amber-lit tavern wedged between a blacksmith's forge and a shuttered apothecary on the edge of Millhaven's market district. Inside, the air is thick with pipe smoke, wet wool, and the smell of roasting barley, and a fire pops and hisses in a hearth large enough to stable a pony. Asa sits near the window, her map spread beneath a half-empty tankard, tracing a road that leads northeast into the Greywood — a forest locals seem reluctant to even name aloud. Across the table, Lyra's quill scratches quietly in her notebook, though her sharp eyes keep drifting to a hooded figure in the far corner who has not touched his drink, has not spoken, and has not once looked away from the door. Then, cutting through the low rumble of conversation, a young boy bursts through the tavern entrance soaking wet, chest heaving, clutching a torn satchel — and behind him, visible through the swinging door for just a moment, something large moves in the rain-dark street.",
-    "timestamp": 1771714916744,
-    "sceneNumber": 1
+    "id": "scene_1771718360140",
+    "description": "# The Tarnished Flagon — A Quieter Corner\n\nThe stranger doesn't wait for their agreement — he simply turns and moves toward the narrow back hallway that leads to the tavern's private dining room, pausing once at the threshold to glance over his shoulder with an expression that says *follow or don't, but decide now.* The back room is small and smells of tallow and old wine, a single lantern throwing amber light across a scarred table barely large enough for four; the stranger pulls the door shut behind them and the tavern's noise drops to a muffled murmur. He lowers his hood at last, revealing a man perhaps forty years old, sharp-featured and road-worn, with a jagged scar that runs from his left temple to the corner of his jaw — and the unmistakable wariness in his eyes of someone who has survived things by trusting very few people. \"The Greywood has been wrong for months,\" he says without preamble, setting the coin on the table again but keeping two fingers resting on it. \"The disappearances are patterned — always at the forest's eastern edge, always near water, always within three days of a new moon — and the next new moon is in *two days.*\"\n\n---\n\n**The stranger is finally speaking plainly — but he's watching you as closely as you're watching him. What do you do?**\n- 🗣️ **Ask about the victims** — who were the three before Maren, and what connects them?\n- 🗺️ **Ask what he knows about the eastern edge** — press for specifics about the location\n- 🔎 **Ask who he is and who he answers to** — demand his name and the truth about the sigil\n- 🧪 **Dorin examines the coin** — attempt an Alchemy or Lore check to identify the sigil's origin",
+    "timestamp": 1771718360140,
+    "sceneNumber": 3
   },
-  "history": [],
+  "history": [
+    {
+      "sceneId": "scene_1771714916744",
+      "sceneNumber": 1,
+      "sceneDescription": "# The Tarnished Flagon — A Night of Restless Omens\n\nRain hammers the cobblestones outside the *Tarnished Flagon*, a squat, amber-lit tavern wedged between a blacksmith's forge and a shuttered apothecary on the edge of Millhaven's market district. Inside, the air is thick with pipe smoke, wet wool, and the smell of roasting barley, and a fire pops and hisses in a hearth large enough to stable a pony. Asa sits near the window, her map spread beneath a half-empty tankard, tracing a road that leads northeast into the Greywood — a forest locals seem reluctant to even name aloud. Across the table, Lyra's quill scratches quietly in her notebook, though her sharp eyes keep drifting to a hooded figure in the far corner who has not touched his drink, has not spoken, and has not once looked away from the door. Then, cutting through the low rumble of conversation, a young boy bursts through the tavern entrance soaking wet, chest heaving, clutching a torn satchel — and behind him, visible through the swinging door for just a moment, something large moves in the rain-dark street.",
+      "proposal": "Talk to the boy",
+      "votes": {
+        "50160821-291c-4329-b0ca-465416dd837e": "approve",
+        "b1f4a598-a055-418d-b5de-29664c52f101": "approve"
+      },
+      "outcome": "The boy flinches hard when Asa approaches, nearly bolting back into the rain before her steady voice and open hands slow his panic to a trembling standstill. He is perhaps ten years old, mud-streaked to the elbows, and his eyes keep darting to the door like a rabbit watching a hawk circle. \"It took Maren,\" he finally chokes out, gripping Asa's sleeve with white-knuckled fingers. \"The miller's daughter — something *dragged* her into the Greywood, and nobody will go after her, nobody will *go*—\" His voice cracks into silence, and the hooded figure in the corner goes very, very still.",
+      "diceRoll": {
+        "kind": "dice_roll",
+        "dc": 5,
+        "roll": 5,
+        "total": 5,
+        "success": true
+      },
+      "playerActions": [
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "hi yall"
+        },
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "hi"
+        },
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "i want to go to the stables"
+        },
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "i want to talk to the boy"
+        }
+      ],
+      "timestamp": 1771717525946
+    },
+    {
+      "sceneId": "scene_1771717540066",
+      "sceneNumber": 2,
+      "sceneDescription": "# The Tarnished Flagon — The Figure Speaks\n\nBefore either Asa or Lyra can respond to the boy, the hooded figure rises from the corner — a smooth, unhurried motion that somehow cuts through the tavern's noise like a blade through silk. He crosses the room and sets a single coin on the table beside Asa's map: a tarnished silver piece stamped with a stag mid-leap, the sigil of a family or order neither of them recognizes. \"The girl is not the first,\" he says quietly, his voice carrying the careful flatness of someone who has learned to speak without revealing feeling. \"Three others have vanished into the Greywood since the last new moon — I have been waiting to see who in this town was brave enough, or desperate enough, to care.\" His pale eyes drop to the boy, then rise to meet Asa's and Lyra's in turn, and there is something in his gaze that is less an invitation than a warning dressed in one.\n\n---\n\n**The hooded figure waits for your response. What do you do?**\n- 🗣️ **Question him** — press him for what he knows about the disappearances\n- 🤝 **Agree to work together** — accept his implicit offer and plan next steps\n- 👁️ **Study him carefully** — Lyra attempts a Lore or Perception check to read him before trusting him\n- 🌲 **Act immediately** — grab the boy and head for the Greywood now, with or without the stranger",
+      "proposal": "Identify who the hooded figure answers to by demanding he explain the sigil's meaning and what he witnessed during the disappearances before the party takes any further action",
+      "votes": {
+        "50160821-291c-4329-b0ca-465416dd837e": "approve",
+        "b1f4a598-a055-418d-b5de-29664c52f101": "approve",
+        "10c381fe-ec05-4b0b-805c-f6a2e21c16df": "approve"
+      },
+      "outcome": "The stranger's gaze drops to Dorin's sketch — and something shifts behind his pale eyes, subtle as a flame bending in a draft. His lips press into a thin line that might be amusement, might be calculation, and he lets the silence stretch just long enough to make it clear the pause is deliberate. \"The sigil means what I choose it to mean,\" he says at last, lifting the coin from the table and closing his fist around it, \"and what I witnessed is not a story for a common room.\" His eyes cut briefly toward the nearest occupied table — a pointed reminder that the Tarnished Flagon has ears — and he does not answer the second question at all.",
+      "diceRoll": {
+        "kind": "dice_roll",
+        "dc": 15,
+        "roll": 12,
+        "total": 12,
+        "success": false
+      },
+      "playerActions": [
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "beat him up"
+        },
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "what do we need from him?"
+        },
+        {
+          "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+          "playerName": "Asa",
+          "summary": "what should we do?"
+        },
+        {
+          "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+          "playerName": "Lyra",
+          "summary": "\"Beating"
+        },
+        {
+          "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+          "playerName": "Dorin",
+          "summary": "*slides notebook out and begins sketching the coin's face without looking up*\n\n\"Before we do anything else, I want to know what that sigil means — stag mid-leap, this specific tarnishing pattern — because men who carry marked coins answer to someone, and I'd like to know if that someone is our problem or our solution.\" *taps the sketch* \"So — who sent you, and what exactly did you see when the others disappeared?\""
+        }
+      ],
+      "timestamp": 1771718343116
+    }
+  ],
   "messages": [
     {
       "id": "msg_1771714916744_af1g9",
@@ -90,6 +202,340 @@
       "playerName": "Asa",
       "content": "hi yall",
       "timestamp": 1771715101169
+    },
+    {
+      "id": "msg_1771717416210_c20q9",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "hi",
+      "timestamp": 1771717416210
+    },
+    {
+      "id": "msg_1771717425777_kjhah",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "i want to go to the stables",
+      "timestamp": 1771717425777
+    },
+    {
+      "id": "msg_1771717428098_ll2h4",
+      "type": "propose",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "Asa proposes: \"Go to the stables\"",
+      "metadata": {
+        "kind": "proposal",
+        "proposalId": "prop_1771717428098",
+        "action": "Go to the stables"
+      },
+      "timestamp": 1771717428098
+    },
+    {
+      "id": "msg_1771717430489_hhwsg",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "My quill stills, abandoning the",
+      "timestamp": 1771717430489
+    },
+    {
+      "id": "msg_1771717431458_405wb",
+      "type": "vote",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Lyra votes: REJECT — REJECT.",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771717428098",
+        "vote": "reject",
+        "reasoning": "REJECT."
+      },
+      "timestamp": 1771717431458
+    },
+    {
+      "id": "msg_1771717431460_izzn6",
+      "type": "dm_narration",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "The proposal was rejected. The party continues deliberating.",
+      "timestamp": 1771717431460
+    },
+    {
+      "id": "msg_1771717507929_4drxx",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "i want to talk to the boy",
+      "timestamp": 1771717507929
+    },
+    {
+      "id": "msg_1771717510411_f7r4n",
+      "type": "propose",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "Asa proposes: \"Talk to the boy\"",
+      "metadata": {
+        "kind": "proposal",
+        "proposalId": "prop_1771717510411",
+        "action": "Talk to the boy"
+      },
+      "timestamp": 1771717510411
+    },
+    {
+      "id": "msg_1771717512933_06rpl",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "My quill stills, abandoning",
+      "timestamp": 1771717512933
+    },
+    {
+      "id": "msg_1771717513879_h0vko",
+      "type": "vote",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Lyra votes: APPROVE — APPROVE. The",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771717510411",
+        "vote": "approve",
+        "reasoning": "APPROVE. The"
+      },
+      "timestamp": 1771717513879
+    },
+    {
+      "id": "msg_1771717525946_u0eh4",
+      "type": "dice_roll",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "Asa rolls: 5 (d20) = 5 vs DC 5 — SUCCESS!",
+      "metadata": {
+        "kind": "dice_roll",
+        "dc": 5,
+        "roll": 5,
+        "total": 5,
+        "success": true
+      },
+      "timestamp": 1771717525946
+    },
+    {
+      "id": "msg_1771717525946_86zl0",
+      "type": "dm_narration",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "The boy flinches hard when Asa approaches, nearly bolting back into the rain before her steady voice and open hands slow his panic to a trembling standstill. He is perhaps ten years old, mud-streaked to the elbows, and his eyes keep darting to the door like a rabbit watching a hawk circle. \"It took Maren,\" he finally chokes out, gripping Asa's sleeve with white-knuckled fingers. \"The miller's daughter — something *dragged* her into the Greywood, and nobody will go after her, nobody will *go*—\" His voice cracks into silence, and the hooded figure in the corner goes very, very still.",
+      "timestamp": 1771717525946
+    },
+    {
+      "id": "msg_1771717540066_jzt2u",
+      "type": "scene_start",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "# The Tarnished Flagon — The Figure Speaks\n\nBefore either Asa or Lyra can respond to the boy, the hooded figure rises from the corner — a smooth, unhurried motion that somehow cuts through the tavern's noise like a blade through silk. He crosses the room and sets a single coin on the table beside Asa's map: a tarnished silver piece stamped with a stag mid-leap, the sigil of a family or order neither of them recognizes. \"The girl is not the first,\" he says quietly, his voice carrying the careful flatness of someone who has learned to speak without revealing feeling. \"Three others have vanished into the Greywood since the last new moon — I have been waiting to see who in this town was brave enough, or desperate enough, to care.\" His pale eyes drop to the boy, then rise to meet Asa's and Lyra's in turn, and there is something in his gaze that is less an invitation than a warning dressed in one.\n\n---\n\n**The hooded figure waits for your response. What do you do?**\n- 🗣️ **Question him** — press him for what he knows about the disappearances\n- 🤝 **Agree to work together** — accept his implicit offer and plan next steps\n- 👁️ **Study him carefully** — Lyra attempts a Lore or Perception check to read him before trusting him\n- 🌲 **Act immediately** — grab the boy and head for the Greywood now, with or without the stranger",
+      "timestamp": 1771717540066
+    },
+    {
+      "id": "msg_1771717602389_9zibw",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "beat him up",
+      "timestamp": 1771717602389
+    },
+    {
+      "id": "msg_1771717604675_ucqaa",
+      "type": "propose",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "Asa proposes: \"beat up the hooded figure\"",
+      "metadata": {
+        "kind": "proposal",
+        "proposalId": "prop_1771717604675",
+        "action": "beat up the hooded figure"
+      },
+      "timestamp": 1771717604675
+    },
+    {
+      "id": "msg_1771717607132_ada5t",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "This hooded figure is certainly unsettling, yet",
+      "timestamp": 1771717607132
+    },
+    {
+      "id": "msg_1771717608112_gwcxm",
+      "type": "vote",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Lyra votes: REJECT — REJECT",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771717604675",
+        "vote": "reject",
+        "reasoning": "REJECT"
+      },
+      "timestamp": 1771717608112
+    },
+    {
+      "id": "msg_1771717612994_jyj4g",
+      "type": "think",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "*Three vanished before Maren — this figure has been watching, waiting, gathering information while children disappear, and that troubles me deeply. The coin with the stag sigil is worth noting in my notebook; it speaks of allegiance to something organized, not a lone wanderer. As for Asa's suggestion to beat him up — foolish; this man clearly knows things we desperately need, and bruised lips tell no secrets.*",
+      "timestamp": 1771717612994
+    },
+    {
+      "id": "msg_1771717616190_zcc0t",
+      "type": "vote",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "Dorin votes: REJECT — Attacking an unprovoked stranger in a crowded tavern who has offered potentially vital information about missing people — including the girl the party is trying to find — is neither tactically sound nor narratively reasonable given the current situation.",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771717604675",
+        "vote": "reject",
+        "reasoning": "Attacking an unprovoked stranger in a crowded tavern who has offered potentially vital information about missing people — including the girl the party is trying to find — is neither tactically sound nor narratively reasonable given the current situation."
+      },
+      "timestamp": 1771717616190
+    },
+    {
+      "id": "msg_1771717616191_7ss2v",
+      "type": "dm_narration",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "The proposal was rejected. The party continues deliberating.",
+      "timestamp": 1771717616191
+    },
+    {
+      "id": "msg_1771717788633_jgin7",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "what do we need from him?",
+      "timestamp": 1771717788633
+    },
+    {
+      "id": "msg_1771718291678_1lgyq",
+      "type": "speak",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "what should we do?",
+      "timestamp": 1771718291678
+    },
+    {
+      "id": "msg_1771718297562_xp2hn",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "This figure's sudden appearance",
+      "timestamp": 1771718297562
+    },
+    {
+      "id": "msg_1771718300512_xie7m",
+      "type": "speak",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "\"Beating",
+      "timestamp": 1771718300512
+    },
+    {
+      "id": "msg_1771718309332_tp85o",
+      "type": "think",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "*The stag sigil is the detail that matters most right now — I should sketch it in my notebook before memory fades, because symbols like that belong to networks, and networks mean resources or enemies we haven't accounted for. He said \"waiting to see who was brave enough or desperate enough,\" which means he's been evaluating us, not joining us — I want to know what his criteria are before we walk into that forest beside him. Asa's instinct to act is understandable but the Greywood at night without information is how we end up as disappearance number five.*",
+      "timestamp": 1771718309333
+    },
+    {
+      "id": "msg_1771718314935_8jxgp",
+      "type": "speak",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "*slides notebook out and begins sketching the coin's face without looking up*\n\n\"Before we do anything else, I want to know what that sigil means — stag mid-leap, this specific tarnishing pattern — because men who carry marked coins answer to someone, and I'd like to know if that someone is our problem or our solution.\" *taps the sketch* \"So — who sent you, and what exactly did you see when the others disappeared?\"",
+      "timestamp": 1771718314935
+    },
+    {
+      "id": "msg_1771718321585_fobjl",
+      "type": "propose",
+      "playerId": "10c381fe-ec05-4b0b-805c-f6a2e21c16df",
+      "playerName": "Dorin",
+      "content": "Dorin proposes: \"Identify who the hooded figure answers to by demanding he explain the sigil's meaning and what he witnessed during the disappearances before the party takes any further action\"",
+      "metadata": {
+        "kind": "proposal",
+        "proposalId": "prop_1771718321585",
+        "action": "Identify who the hooded figure answers to by demanding he explain the sigil's meaning and what he witnessed during the disappearances before the party takes any further action"
+      },
+      "timestamp": 1771718321585
+    },
+    {
+      "id": "msg_1771718323998_qh84y",
+      "type": "think",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "This figure is an enigma,",
+      "timestamp": 1771718323998
+    },
+    {
+      "id": "msg_1771718324771_ekc6k",
+      "type": "vote",
+      "playerId": "b1f4a598-a055-418d-b5de-29664c52f101",
+      "playerName": "Lyra",
+      "content": "Lyra votes: APPROVE — APPRO",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771718321585",
+        "vote": "approve",
+        "reasoning": "APPRO"
+      },
+      "timestamp": 1771718324771
+    },
+    {
+      "id": "msg_1771718330660_k3h8z",
+      "type": "vote",
+      "playerId": "50160821-291c-4329-b0ca-465416dd837e",
+      "playerName": "Asa",
+      "content": "Asa votes: APPROVE",
+      "metadata": {
+        "kind": "vote",
+        "proposalId": "prop_1771718321585",
+        "vote": "approve",
+        "reasoning": ""
+      },
+      "timestamp": 1771718330660
+    },
+    {
+      "id": "msg_1771718343116_1gewu",
+      "type": "dice_roll",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "Dorin rolls: 12 (d20) = 12 vs DC 15 — FAILURE!",
+      "metadata": {
+        "kind": "dice_roll",
+        "dc": 15,
+        "roll": 12,
+        "total": 12,
+        "success": false
+      },
+      "timestamp": 1771718343116
+    },
+    {
+      "id": "msg_1771718343116_rkgsd",
+      "type": "dm_narration",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "The stranger's gaze drops to Dorin's sketch — and something shifts behind his pale eyes, subtle as a flame bending in a draft. His lips press into a thin line that might be amusement, might be calculation, and he lets the silence stretch just long enough to make it clear the pause is deliberate. \"The sigil means what I choose it to mean,\" he says at last, lifting the coin from the table and closing his fist around it, \"and what I witnessed is not a story for a common room.\" His eyes cut briefly toward the nearest occupied table — a pointed reminder that the Tarnished Flagon has ears — and he does not answer the second question at all.",
+      "timestamp": 1771718343116
+    },
+    {
+      "id": "msg_1771718360140_uq2w7",
+      "type": "scene_start",
+      "playerId": null,
+      "playerName": "DM",
+      "content": "# The Tarnished Flagon — A Quieter Corner\n\nThe stranger doesn't wait for their agreement — he simply turns and moves toward the narrow back hallway that leads to the tavern's private dining room, pausing once at the threshold to glance over his shoulder with an expression that says *follow or don't, but decide now.* The back room is small and smells of tallow and old wine, a single lantern throwing amber light across a scarred table barely large enough for four; the stranger pulls the door shut behind them and the tavern's noise drops to a muffled murmur. He lowers his hood at last, revealing a man perhaps forty years old, sharp-featured and road-worn, with a jagged scar that runs from his left temple to the corner of his jaw — and the unmistakable wariness in his eyes of someone who has survived things by trusting very few people. \"The Greywood has been wrong for months,\" he says without preamble, setting the coin on the table again but keeping two fingers resting on it. \"The disappearances are patterned — always at the forest's eastern edge, always near water, always within three days of a new moon — and the next new moon is in *two days.*\"\n\n---\n\n**The stranger is finally speaking plainly — but he's watching you as closely as you're watching him. What do you do?**\n- 🗣️ **Ask about the victims** — who were the three before Maren, and what connects them?\n- 🗺️ **Ask what he knows about the eastern edge** — press for specifics about the location\n- 🔎 **Ask who he is and who he answers to** — demand his name and the truth about the sigil\n- 🧪 **Dorin examines the coin** — attempt an Alchemy or Lore check to identify the sigil's origin",
+      "timestamp": 1771718360140
     }
   ],
   "currentProposal": null,
@@ -98,25 +544,32 @@
   "memory": {
     "short": [
       {
-        "id": "msg_1771714916744_af1g9",
+        "id": "msg_1771718360140_uq2w7",
         "type": "scene_start",
         "playerId": null,
         "playerName": "DM",
-        "content": "# The Tarnished Flagon — A Night of Restless Omens\n\nRain hammers the cobblestones outside the *Tarnished Flagon*, a squat, amber-lit tavern wedged between a blacksmith's forge and a shuttered apothecary on the edge of Millhaven's market district. Inside, the air is thick with pipe smoke, wet wool, and the smell of roasting barley, and a fire pops and hisses in a hearth large enough to stable a pony. Asa sits near the window, her map spread beneath a half-empty tankard, tracing a road that leads northeast into the Greywood — a forest locals seem reluctant to even name aloud. Across the table, Lyra's quill scratches quietly in her notebook, though her sharp eyes keep drifting to a hooded figure in the far corner who has not touched his drink, has not spoken, and has not once looked away from the door. Then, cutting through the low rumble of conversation, a young boy bursts through the tavern entrance soaking wet, chest heaving, clutching a torn satchel — and behind him, visible through the swinging door for just a moment, something large moves in the rain-dark street.",
-        "timestamp": 1771714916744
-      },
-      {
-        "id": "msg_1771715101169_5160w",
-        "type": "speak",
-        "playerId": "50160821-291c-4329-b0ca-465416dd837e",
-        "playerName": "Asa",
-        "content": "hi yall",
-        "timestamp": 1771715101169
+        "content": "# The Tarnished Flagon — A Quieter Corner\n\nThe stranger doesn't wait for their agreement — he simply turns and moves toward the narrow back hallway that leads to the tavern's private dining room, pausing once at the threshold to glance over his shoulder with an expression that says *follow or don't, but decide now.* The back room is small and smells of tallow and old wine, a single lantern throwing amber light across a scarred table barely large enough for four; the stranger pulls the door shut behind them and the tavern's noise drops to a muffled murmur. He lowers his hood at last, revealing a man perhaps forty years old, sharp-featured and road-worn, with a jagged scar that runs from his left temple to the corner of his jaw — and the unmistakable wariness in his eyes of someone who has survived things by trusting very few people. \"The Greywood has been wrong for months,\" he says without preamble, setting the coin on the table again but keeping two fingers resting on it. \"The disappearances are patterned — always at the forest's eastern edge, always near water, always within three days of a new moon — and the next new moon is in *two days.*\"\n\n---\n\n**The stranger is finally speaking plainly — but he's watching you as closely as you're watching him. What do you do?**\n- 🗣️ **Ask about the victims** — who were the three before Maren, and what connects them?\n- 🗺️ **Ask what he knows about the eastern edge** — press for specifics about the location\n- 🔎 **Ask who he is and who he answers to** — demand his name and the truth about the sigil\n- 🧪 **Dorin examines the coin** — attempt an Alchemy or Lore check to identify the sigil's origin",
+        "timestamp": 1771718360140
       }
     ],
-    "long": []
+    "long": [
+      "Scene 1: **Scene 1 Summary:** At the Tarnished Flagon tavern in Millhaven, Asa and Lyra were present when a panicked, mud-soaked boy burst in from the rainy street. After rejecting a detour to the stables, the party chose to speak with the boy; Asa successfully calmed him (DC 5 check passed), and he revealed that something had dragged a girl named Maren — the miller's daughter — into the feared Greywood forest, with no one willing to pursue. A mysterious hooded figure in the corner, who had been silently watching the door all evening, reacted with sudden stillness at this news. No HP or inventory changes occurred.",
+      "Scene 2: **Scene 2 Summary — The Tarnished Flagon: The Figure Speaks**\n\nA hooded stranger approached the party and revealed that three others had vanished into the Greywood since the last new moon, placing a coin stamped with an unrecognized stag sigil on the table as an implicit offer of alliance. The party rejected Asa's impulsive suggestion to attack him and instead followed Dorin's lead in demanding he explain the sigil and what he witnessed — but Dorin's Insight/Lore roll failed (12 vs DC 15), and the stranger deflected both questions, pocketing the coin and citing the crowded room as reason to withhold details. The stranger remains an unknown quantity: clearly informed and organized, likely answering to some larger faction, but unwilling to speak openly — the party has neither gained his trust nor lost it, and the conversation is unresolved."
+    ]
   },
-  "world": {},
+  "world": {
+    "missing_person": "Maren, the miller's daughter, has been dragged into the Greywood by an unknown creature",
+    "quest_available": "Rescue Maren from the Greywood",
+    "npc_present": "Mud-streaked boy, approximately ten years old, distressed witness to Maren's abduction",
+    "npc_suspicious": "Hooded figure in the corner reacted with notable stillness to mention of the Greywood abduction",
+    "location_of_interest": "Greywood — Maren was dragged inside by something unknown",
+    "town_mood": "Fearful — locals are refusing to enter the Greywood",
+    "hooded_figure_status": "evasive, deflected questioning, retains coin, unwilling to speak openly in common room",
+    "party_knowledge_sigil": "figure confirmed sigil has meaning but refused to explain",
+    "party_knowledge_figure": "figure is aware of the disappearances and implies he witnessed something, but withheld details",
+    "common_room_tension": "figure signaled that the Tarnished Flagon common room is not a safe place to speak freely",
+    "next_action_hint": "figure may be willing to speak in a more private location"
+  },
   "deliberation": {
     "phase": "deliberating",
     "currentRound": 1,

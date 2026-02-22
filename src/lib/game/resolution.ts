@@ -1,10 +1,7 @@
 import {
   Session,
-  Player,
   DiceRollData,
-  PlayerStats,
   GameMessage,
-  statModifier,
 } from '@/types';
 import { determineDC, narrateOutcome, determineStateChanges } from '@/lib/ai/dm';
 import { broadcastSSE } from './state';
@@ -18,24 +15,14 @@ export function rollD20(): number {
   return Math.floor(Math.random() * 20) + 1;
 }
 
-/**
- * Calculate the modifier for a given stat value.
- * Standard D&D formula: (stat - 10) / 2, rounded down.
- */
-export function getModifier(statValue: number): number {
-  return statModifier(statValue);
-}
-
 // ─── Full Resolution ───────────────────────────────────────────────
 
 /**
  * Resolve an approved action through the full pipeline:
- * 1. DM determines DC and relevant stat
- * 2. Dice is rolled
+ * 1. DM determines DC
+ * 2. Dice is rolled (flat d20, no modifiers)
  * 3. DM narrates outcome
  * 4. State changes are applied
- * 
- * Broadcasts each step via SSE so the UI can animate in sequence.
  */
 export async function resolveAction(
   session: Session,
@@ -55,7 +42,7 @@ export async function resolveAction(
   if (!session.currentScene) throw new Error('No active scene');
 
   // Step 1: DM determines difficulty
-  const { stat, dc, reasoning: dcReasoning } = await determineDC(
+  const { dc, reasoning: dcReasoning } = await determineDC(
     action,
     session.currentScene,
     player
@@ -64,22 +51,19 @@ export async function resolveAction(
   // Broadcast DC determination
   broadcastSSE(session.id, 'message', createMessage(
     'dm_narration',
-    `The DM assesses the challenge... (${stat.toUpperCase()} check, DC ${dc})`,
+    `The DM assesses the challenge... (DC ${dc})`,
     { dcReasoning }
   ));
 
-  // Step 2: Roll the dice
+  // Step 2: Roll the dice (flat d20)
   const roll = rollD20();
-  const modifier = getModifier(player.stats[stat]);
-  const total = roll + modifier;
+  const total = roll;
   const success = total >= dc;
 
   const diceRoll: DiceRollData = {
     kind: 'dice_roll',
-    stat,
     dc,
     roll,
-    modifier,
     total,
     success,
   };
@@ -87,7 +71,7 @@ export async function resolveAction(
   // Broadcast dice roll
   const diceMessage = createMessage(
     'dice_roll',
-    `${player.name} rolls: ${roll} (d20) + ${modifier} (${stat.toUpperCase()}) = ${total} vs DC ${dc} — ${success ? 'SUCCESS!' : 'FAILURE!'}`,
+    `${player.name} rolls: ${roll} (d20) = ${total} vs DC ${dc} — ${success ? 'SUCCESS!' : 'FAILURE!'}`,
     diceRoll
   );
   broadcastSSE(session.id, 'dice_roll', diceMessage);

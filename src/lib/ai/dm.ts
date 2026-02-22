@@ -3,9 +3,7 @@ import {
   Scene,
   GameMessage,
   DiceRollData,
-  PlayerStats,
   Player,
-  statModifier,
 } from '@/types';
 import { generateText, generateJSON } from './client';
 
@@ -17,7 +15,7 @@ const DM_MODEL = 'claude-sonnet-4-6'; // DM always uses the strongest model
 
 export async function generateOpeningScene(session: Session): Promise<Scene> {
   const playerSummary = session.players
-    .map(p => `- ${p.name} (${p.role}): STR ${p.stats.str}, DEX ${p.stats.dex}, CON ${p.stats.con}, INT ${p.stats.int}, WIS ${p.stats.wis}, CHA ${p.stats.cha}. Items: ${p.inventory.join(', ') || 'none'}`)
+    .map(p => `- ${p.name} (${p.role}). Items: ${p.inventory.join(', ') || 'none'}`)
     .join('\n');
 
   const longMemory = session.memory.long.length > 0
@@ -93,13 +91,12 @@ Write 3-5 sentences. Narrate in third person.`;
 // ─── Action Resolution ─────────────────────────────────────────────
 
 interface DCResult {
-  stat: keyof PlayerStats;
   dc: number;
   reasoning: string;
 }
 
 /**
- * DM determines the difficulty class and relevant stat for a proposed action.
+ * DM determines the difficulty class for a proposed action.
  */
 export async function determineDC(
   action: string,
@@ -110,18 +107,14 @@ export async function determineDC(
 
 Player "${player.name}" (${player.role}) wants to: "${action}"
 
-Their stats: STR ${player.stats.str}, DEX ${player.stats.dex}, CON ${player.stats.con}, INT ${player.stats.int}, WIS ${player.stats.wis}, CHA ${player.stats.cha}
+Determine the Difficulty Class (DC) for this action. Use standard D&D scaling:
+- 5 = Very Easy
+- 10 = Easy
+- 15 = Medium
+- 20 = Hard
+- 25 = Very Hard
 
-Determine:
-1. Which stat is most relevant for this action? Pick one: str, dex, con, int, wis, cha
-2. What is the Difficulty Class (DC)? Use standard D&D scaling:
-   - 5 = Very Easy
-   - 10 = Easy
-   - 15 = Medium
-   - 20 = Hard
-   - 25 = Very Hard
-
-Respond as JSON: { "stat": "str|dex|con|int|wis|cha", "dc": number, "reasoning": "brief explanation" }`;
+Respond as JSON: { "dc": number, "reasoning": "brief explanation" }`;
 
   try {
     return await generateJSON<DCResult>(prompt, {
@@ -130,11 +123,7 @@ Respond as JSON: { "stat": "str|dex|con|int|wis|cha", "dc": number, "reasoning":
       maxTokens: 200,
     });
   } catch {
-    // Fallback: medium difficulty, pick the highest stat
-    const stats = player.stats;
-    const bestStat = (Object.entries(stats) as [keyof PlayerStats, number][])
-      .sort((a, b) => b[1] - a[1])[0][0];
-    return { stat: bestStat, dc: 13, reasoning: 'Default difficulty assessment' };
+    return { dc: 13, reasoning: 'Default difficulty assessment' };
   }
 }
 
@@ -161,7 +150,7 @@ ${recentMessages || '(none)'}
 
 ${player.name} (${player.role}) attempted: "${action}"
 
-Dice roll: ${diceRoll.roll} (d20) + ${diceRoll.modifier} (${diceRoll.stat.toUpperCase()} modifier) = ${diceRoll.total} vs DC ${diceRoll.dc}
+Dice roll: ${diceRoll.roll} (d20) = ${diceRoll.total} vs DC ${diceRoll.dc}
 Result: ${diceRoll.success ? 'SUCCESS' : 'FAILURE'}
 
 Narrate what happens. Be vivid and dramatic. If they succeeded, describe the positive outcome. If they failed, describe what went wrong — but never kill a player on a single failed roll. Consider the margin of success/failure.
@@ -221,9 +210,6 @@ Only include players/items that actually changed. HP changes are deltas (negativ
 
 // ─── Scene Lifecycle ───────────────────────────────────────────────
 
-/**
- * DM decides if the current scene should end based on what's happened.
- */
 export async function shouldSceneEnd(
   session: Session
 ): Promise<{ shouldEnd: boolean; reason: string }> {
@@ -256,9 +242,6 @@ Respond as JSON: { "shouldEnd": true/false, "reason": "brief explanation" }`;
   }
 }
 
-/**
- * Compress the current scene's transcript into a summary for long-term memory.
- */
 export async function compressScene(session: Session): Promise<string> {
   const messages = session.memory.short
     .map(m => `[${m.type}] ${m.playerName}: ${m.content}`)
@@ -282,6 +265,7 @@ Compress this scene into a 2-3 sentence summary. Include: what happened, what de
 
 /**
  * Generate a player's internal thoughts (shown as thought bubble).
+ * No personality is injected — the model uses its own natural voice.
  */
 export async function generatePlayerThought(
   player: Player,
@@ -303,11 +287,9 @@ export async function generatePlayerThought(
     ? `\nWhat I remember from before:\n${session.memory.long.slice(-3).join('\n')}`
     : '';
 
-  const prompt = `You are ${player.name}, a ${player.role}.
-Stats: STR ${player.stats.str}, DEX ${player.stats.dex}, CON ${player.stats.con}, INT ${player.stats.int}, WIS ${player.stats.wis}, CHA ${player.stats.cha}
+  const prompt = `You are ${player.name}, a ${player.role} in a collaborative RPG.
 HP: ${player.hp}/${player.maxHp}
 Inventory: ${player.inventory.join(', ') || 'nothing'}
-Personality: ${player.personality}
 ${longMemory}
 
 Current scene: ${session.currentScene?.description}
@@ -323,7 +305,7 @@ What are you thinking? Consider:
 - What would you want to suggest or do?
 - Do you agree or disagree with what others have said?
 
-Write your internal thoughts in 2-3 sentences. First person. Be authentic to your character's personality and stats.`;
+Write your internal thoughts in 2-3 sentences. First person.`;
 
   return generateText(prompt, {
     model: player.model,
@@ -334,6 +316,7 @@ Write your internal thoughts in 2-3 sentences. First person. Be authentic to you
 
 /**
  * Generate what a player says out loud (shown as speech bubble).
+ * No personality is injected — the model uses its own natural voice.
  */
 export async function generatePlayerSpeech(
   player: Player,
@@ -346,8 +329,7 @@ export async function generatePlayerSpeech(
     .map(m => `${m.playerName}: ${m.content}`)
     .join('\n');
 
-  const prompt = `You are ${player.name}, a ${player.role}.
-Personality: ${player.personality}
+  const prompt = `You are ${player.name}, a ${player.role} in a collaborative RPG.
 
 Current scene: ${session.currentScene?.description}
 
@@ -356,7 +338,7 @@ ${recentSpeech || '(no one has spoken yet)'}
 
 Your private thoughts: "${currentThought}"
 
-Say something to the group. Stay in character. Be direct and conversational. You can:
+Say something to the group. Be direct and conversational. You can:
 - Suggest an action for the party
 - React to what someone else said
 - Ask a question
@@ -373,6 +355,7 @@ Keep it to 1-3 sentences. Speak naturally, as if at a table with friends.`;
 
 /**
  * Generate an AI player's vote on a proposal.
+ * No personality or stats injected.
  */
 export async function generatePlayerVote(
   player: Player,
@@ -385,9 +368,7 @@ export async function generatePlayerVote(
     .map(m => `${m.playerName}: ${m.content}`)
     .join('\n');
 
-  const prompt = `You are ${player.name}, a ${player.role}.
-Personality: ${player.personality}
-Stats: STR ${player.stats.str}, DEX ${player.stats.dex}, CON ${player.stats.con}, INT ${player.stats.int}, WIS ${player.stats.wis}, CHA ${player.stats.cha}
+  const prompt = `You are ${player.name}, a ${player.role} in a collaborative RPG.
 HP: ${player.hp}/${player.maxHp}
 
 Scene: ${session.currentScene?.description}
@@ -402,7 +383,7 @@ Is this a fair and reasonable action given the current situation? Consider:
 - Is this within the party's capabilities?
 - Are the risks acceptable?
 
-Respond with APPROVE or REJECT on the first line, followed by a brief in-character explanation (1 sentence).`;
+Respond with APPROVE or REJECT on the first line, followed by a brief explanation (1 sentence).`;
 
   const response = await generateText(prompt, {
     model: player.model,

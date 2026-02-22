@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Player, PlayerStats, DEFAULT_STATS, DEFAULT_OCEAN, AVAILABLE_MODELS } from '@/types';
+import { Player, DEFAULT_OCEAN, AVAILABLE_MODELS } from '@/types';
 
 const PROFESSIONS = [
   'Scout', 'Warrior', 'Scholar', 'Healer', 'Rogue', 'Ranger',
@@ -15,18 +15,10 @@ const STARTER_ITEMS = [
   'Shield', 'Spellbook', 'Herbs', 'Grappling Hook',
 ];
 
-const STAT_LABELS: Record<keyof PlayerStats, string> = {
-  str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA',
-};
-
 interface GeneratedSheet {
   name: string;
   profession: string;
-  personality: string;
-  stats: PlayerStats;
   inventory: string[];
-  hp: number;
-  maxHp: number;
 }
 
 interface Props {
@@ -47,8 +39,6 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
   const [editName, setEditName] = useState('');
   const [editProfession, setEditProfession] = useState('');
   const [professionDropdown, setProfessionDropdown] = useState('');
-  const [editPersonality, setEditPersonality] = useState('');
-  const [editStats, setEditStats] = useState<PlayerStats>({ ...DEFAULT_STATS });
   const [editItems, setEditItems] = useState<string[]>([]);
 
   const handleGenerate = async () => {
@@ -69,7 +59,6 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
       const data: GeneratedSheet = await res.json();
       setSheet(data);
       setEditName(data.name);
-      setEditPersonality(data.personality || '');
       const matched = PROFESSIONS.find(
         (p) => p.toLowerCase() === data.profession.toLowerCase()
       );
@@ -80,7 +69,6 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
         setProfessionDropdown('Custom');
         setEditProfession(data.profession);
       }
-      setEditStats(data.stats);
       setEditItems(data.inventory);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
@@ -97,15 +85,8 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
     }
   };
 
-  const setStat = (stat: keyof PlayerStats, value: number) => {
-    setEditStats({ ...editStats, [stat]: Math.min(20, Math.max(3, value)) });
-  };
-
   const handleAdd = () => {
     if (!editName.trim() || !editProfession.trim()) return;
-
-    const conMod = Math.floor((editStats.con - 10) / 2);
-    const hp = 10 + conMod;
 
     const player: Player = {
       id: uuidv4(),
@@ -113,11 +94,9 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
       type: 'ai',
       model,
       role: editProfession.trim(),
-      stats: editStats,
       inventory: editItems,
-      personality: editPersonality || `A ${editProfession.toLowerCase()} with a unique perspective.`,
-      hp,
-      maxHp: hp,
+      hp: 10,
+      maxHp: 10,
       level: 1,
       ocean: { ...DEFAULT_OCEAN },
       actionsObserved: 0,
@@ -125,8 +104,6 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
 
     onAdd(player);
   };
-
-  const statTotal = Object.values(editStats).reduce((a, b) => a + b, 0);
 
   return (
     <div className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-950/20 p-4">
@@ -204,54 +181,6 @@ export default function AIPlayerCreator({ genre, setting, existingPlayers, onAdd
                   className="mt-1.5 w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:ring-1 focus:ring-purple-500/40"
                 />
               )}
-            </div>
-          </div>
-
-          {/* Personality */}
-          <div>
-            <label className="mb-1 block text-xs text-white/40">Personality</label>
-            <textarea
-              value={editPersonality}
-              onChange={(e) => setEditPersonality(e.target.value)}
-              rows={2}
-              className="w-full resize-none rounded-lg bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:ring-1 focus:ring-purple-500/40"
-              placeholder="A brief personality description..."
-            />
-          </div>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <label className="text-xs text-white/40">Stats (3-20 each)</label>
-              <span className={`text-xs font-mono ${
-                statTotal >= 68 && statTotal <= 76 ? 'text-green-400'
-                : statTotal > 80 ? 'text-red-400'
-                : 'text-white/40'
-              }`}>
-                Total: {statTotal} / ~72
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {(Object.keys(STAT_LABELS) as (keyof PlayerStats)[]).map((stat) => (
-                <div key={stat} className="flex items-center gap-2">
-                  <span className="w-8 text-xs font-bold text-white/50">{STAT_LABELS[stat]}</span>
-                  <input
-                    type="range"
-                    min={3}
-                    max={20}
-                    value={editStats[stat]}
-                    onChange={(e) => setStat(stat, parseInt(e.target.value))}
-                    className="flex-1 accent-purple-500"
-                  />
-                  <input
-                    type="number"
-                    min={3}
-                    max={20}
-                    value={editStats[stat]}
-                    onChange={(e) => setStat(stat, parseInt(e.target.value) || 10)}
-                    className="w-11 rounded bg-white/5 px-1.5 py-1 text-center text-sm text-white outline-none focus:ring-1 focus:ring-purple-500/40"
-                  />
-                </div>
-              ))}
             </div>
           </div>
 

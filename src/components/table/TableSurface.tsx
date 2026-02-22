@@ -7,34 +7,57 @@ interface TableSurfaceProps {
   children: ReactNode;
 }
 
-const GENRE_GRADIENTS: Record<string, string> = {
-  fantasy: 'radial-gradient(ellipse at center, #2d1b4e 0%, #1a1033 40%, #0f0a1a 100%)',
-  'sci-fi': 'radial-gradient(ellipse at center, #0a2a3a 0%, #051520 40%, #020a10 100%)',
-  corporate: 'radial-gradient(ellipse at center, #1a1a2e 0%, #111122 40%, #0a0a15 100%)',
-  historical: 'radial-gradient(ellipse at center, #2a1a0a 0%, #1a1005 40%, #0f0a05 100%)',
-  horror: 'radial-gradient(ellipse at center, #2a0a0a 0%, #1a0505 40%, #0f0505 100%)',
-  modern: 'radial-gradient(ellipse at center, #1a1a2e 0%, #111122 40%, #0a0a15 100%)',
-  custom: 'radial-gradient(ellipse at center, #1a1a2e 0%, #111122 40%, #0a0a15 100%)',
-};
+// Dark wood surface
+const TABLE_GRADIENT = 'radial-gradient(ellipse at 45% 45%, #3a2518 0%, #2a1a10 50%, #1a1008 100%)';
 
-export default function TableSurface({ genre, children }: TableSurfaceProps) {
-  const gradient = GENRE_GRADIENTS[genre.toLowerCase()] || GENRE_GRADIENTS.fantasy;
+// Wooden rim — lighter edge
+const TABLE_RIM = 'conic-gradient(from 0deg, #4a3020, #6a4830, #4a3020, #3a2010, #4a3020)';
+
+export default function TableSurface({ children }: TableSurfaceProps) {
+  const gradient = TABLE_GRADIENT;
+  const rim = TABLE_RIM;
 
   return (
-    <div className="relative w-full" style={{ paddingBottom: '100%' }}>
-      {/* Table surface */}
+    <div className="relative w-full" style={{ paddingBottom: '65%' }}>
+      {/* Table shadow on the ground */}
       <div
-        className="absolute inset-[8%] rounded-[50%] border border-white/10 shadow-2xl shadow-black/50 overflow-visible"
-        style={{ background: gradient }}
-      >
-        {/* Inner glow ring */}
-        <div className="absolute inset-0 rounded-[50%] border border-white/5" />
+        className="absolute rounded-[50%] blur-2xl opacity-30"
+        style={{
+          inset: '10% 6% 2% 6%',
+          background: 'rgba(0,0,0,0.6)',
+        }}
+      />
 
-        {/* Subtle table texture */}
+      {/* Wooden rim / edge — slightly larger than the felt */}
+      <div
+        className="absolute rounded-[50%]"
+        style={{
+          inset: '6% 4% 8% 4%',
+          background: rim,
+          boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.08), inset 0 -2px 6px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)',
+        }}
+      />
+
+      {/* Table felt surface */}
+      <div
+        className="absolute rounded-[50%] overflow-visible"
+        style={{
+          inset: '8% 6% 10% 6%',
+          background: gradient,
+          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.4), inset 0 -1px 4px rgba(255,255,255,0.03)',
+        }}
+      >
+        {/* Inner decorative ring */}
         <div
-          className="absolute inset-0 rounded-[50%] opacity-30"
+          className="absolute rounded-[50%] border border-white/[0.04]"
+          style={{ inset: '8%' }}
+        />
+
+        {/* Subtle light reflection */}
+        <div
+          className="absolute inset-0 rounded-[50%] opacity-20"
           style={{
-            background: 'radial-gradient(circle at 40% 40%, rgba(255,255,255,0.05) 0%, transparent 50%)',
+            background: 'radial-gradient(ellipse at 35% 30%, rgba(255,255,255,0.06) 0%, transparent 50%)',
           }}
         />
 
@@ -42,10 +65,13 @@ export default function TableSurface({ genre, children }: TableSurfaceProps) {
         {children}
       </div>
 
-      {/* Ambient glow beneath the table */}
+      {/* Ambient glow beneath */}
       <div
-        className="absolute inset-[5%] rounded-[50%] -z-10 blur-3xl opacity-10"
-        style={{ background: gradient }}
+        className="absolute rounded-[50%] -z-10 blur-3xl opacity-8"
+        style={{
+          inset: '5% 3% 5% 3%',
+          background: gradient,
+        }}
       />
     </div>
   );

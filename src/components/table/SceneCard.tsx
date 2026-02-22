@@ -31,16 +31,15 @@ export default function SceneCard({ scene, genre, isTransitioning }: SceneCardPr
 
   return (
     <div className={`
-      absolute inset-0 flex items-center justify-center p-8
       transition-all duration-700
       ${visible && !isTransitioning ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}
     `}>
       <div className={`
-        max-w-md w-full bg-gradient-to-br ${colorClass}
-        backdrop-blur-md border rounded-2xl p-5 shadow-2xl shadow-black/30
+        max-w-lg w-full bg-gradient-to-br ${colorClass}
+        backdrop-blur-md border rounded-2xl px-5 py-3 shadow-2xl shadow-black/30
       `}>
         {/* Scene number badge */}
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-center gap-2 mb-1.5">
           <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
             Scene {scene.sceneNumber}
           </span>

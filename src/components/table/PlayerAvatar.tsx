@@ -1,7 +1,6 @@
 'use client';
 
-import { Player, GameMessage, DeliberationState } from '@/types';
-import { useState } from 'react';
+import { Player, GameMessage, DeliberationState, PlayerStatus } from '@/types';
 import SpeechBubble from './SpeechBubble';
 
 interface PlayerAvatarProps {
@@ -13,6 +12,8 @@ interface PlayerAvatarProps {
   latestSpeech: GameMessage | null;
   latestVote: GameMessage | null;
   voteStatus?: 'approve' | 'reject' | 'pending';
+  playerStatus?: PlayerStatus;
+  recentlyAssessed?: boolean;
   onClick: () => void;
 }
 
@@ -44,13 +45,20 @@ export default function PlayerAvatar({
   latestSpeech,
   latestVote,
   voteStatus,
+  playerStatus,
+  recentlyAssessed,
   onClick,
 }: PlayerAvatarProps) {
-  const [showPopover, setShowPopover] = useState(false);
   const bubblePos = getBubblePosition(position.x, position.y);
 
   const isThinking = isActive && currentStep === 'thinking';
   const isSpeaking = isActive && currentStep === 'speaking';
+
+  // Determine if we should show the loading thought bubble
+  const showThinkingBubble = playerStatus?.status === 'thinking' && !latestThought;
+  const showErrorBubble = playerStatus?.status === 'error';
+  // Don't show loading bubble if we already have a real thought/speech
+  const showLoadingIndicator = showThinkingBubble && !latestSpeech && !latestVote;
 
   return (
     <div
@@ -62,8 +70,28 @@ export default function PlayerAvatar({
         zIndex: isActive ? 20 : 10,
       }}
     >
+      {/* Error bubble - shown when provider fails */}
+      {showErrorBubble && (
+        <SpeechBubble
+          content={playerStatus?.error || 'Provider failed'}
+          playerName={player.name}
+          position={bubblePos}
+          variant="error"
+        />
+      )}
+
+      {/* Loading thought bubble - shown while AI is reasoning */}
+      {showLoadingIndicator && !showErrorBubble && (
+        <SpeechBubble
+          content=""
+          playerName={player.name}
+          position={bubblePos}
+          variant="thinking"
+        />
+      )}
+
       {/* Thought bubble */}
-      {latestThought && (
+      {latestThought && !showErrorBubble && (
         <SpeechBubble
           content={latestThought.content}
           playerName={player.name}
@@ -73,7 +101,7 @@ export default function PlayerAvatar({
       )}
 
       {/* Speech bubble */}
-      {latestSpeech && !latestVote && (
+      {latestSpeech && !latestVote && !showErrorBubble && (
         <SpeechBubble
           content={latestSpeech.content}
           playerName={player.name}
@@ -83,7 +111,7 @@ export default function PlayerAvatar({
       )}
 
       {/* Vote bubble */}
-      {latestVote && (
+      {latestVote && !showErrorBubble && (
         <SpeechBubble
           content={latestVote.content}
           playerName={player.name}
@@ -94,10 +122,7 @@ export default function PlayerAvatar({
 
       {/* Avatar circle */}
       <button
-        onClick={() => {
-          setShowPopover(!showPopover);
-          onClick();
-        }}
+        onClick={onClick}
         className={`
           relative w-14 h-14 rounded-full flex items-center justify-center text-2xl
           transition-all duration-300 cursor-pointer select-none
@@ -123,6 +148,13 @@ export default function PlayerAvatar({
         {isSpeaking && (
           <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-green-400 flex items-center justify-center animate-pulse">
             <span className="text-[10px]">💬</span>
+          </div>
+        )}
+
+        {/* OCEAN assessment indicator */}
+        {recentlyAssessed && !isThinking && !isSpeaking && (
+          <div className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center animate-pulse">
+            <span className="text-[10px]">🔮</span>
           </div>
         )}
 
@@ -165,88 +197,6 @@ export default function PlayerAvatar({
       `}>
         {player.type === 'ai' ? player.model?.split('-')[0] || 'AI' : 'Human'}
       </span>
-
-      {/* Popover */}
-      {showPopover && (
-        <PlayerPopover
-          player={player}
-          onClose={() => setShowPopover(false)}
-        />
-      )}
-    </div>
-  );
-}
-
-// ─── Player Popover ────────────────────────────────────────────────
-
-function PlayerPopover({ player, onClose }: { player: Player; onClose: () => void }) {
-  const stats = [
-    { key: 'str', label: 'STR', value: player.stats.str },
-    { key: 'dex', label: 'DEX', value: player.stats.dex },
-    { key: 'con', label: 'CON', value: player.stats.con },
-    { key: 'int', label: 'INT', value: player.stats.int },
-    { key: 'wis', label: 'WIS', value: player.stats.wis },
-    { key: 'cha', label: 'CHA', value: player.stats.cha },
-  ];
-
-  return (
-    <div
-      className="absolute z-50 w-56 bg-gray-900/95 backdrop-blur-md border border-white/10 rounded-lg shadow-2xl p-3 mt-2"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <button
-        onClick={onClose}
-        className="absolute top-1 right-2 text-white/40 hover:text-white/80 text-sm"
-      >
-        ✕
-      </button>
-
-      <div className="text-white font-semibold text-sm">{player.name}</div>
-      <div className="text-white/50 text-xs mb-2">{player.role} · Level {player.level}</div>
-
-      {/* HP */}
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-red-400 text-xs">HP</span>
-        <div className="flex-1 h-2 rounded-full bg-gray-700 overflow-hidden">
-          <div
-            className="h-full bg-red-400 rounded-full transition-all"
-            style={{ width: `${(player.hp / player.maxHp) * 100}%` }}
-          />
-        </div>
-        <span className="text-white/60 text-xs">{player.hp}/{player.maxHp}</span>
-      </div>
-
-      {/* Stats grid */}
-      <div className="grid grid-cols-3 gap-1 mb-2">
-        {stats.map(s => (
-          <div key={s.key} className="text-center bg-white/5 rounded px-1 py-0.5">
-            <div className="text-[9px] text-white/40 uppercase">{s.label}</div>
-            <div className="text-sm font-bold text-white/80">{s.value}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Inventory */}
-      {player.inventory.length > 0 && (
-        <div className="mb-2">
-          <div className="text-[10px] text-white/40 uppercase mb-0.5">Inventory</div>
-          <div className="flex flex-wrap gap-1">
-            {player.inventory.map(item => (
-              <span key={item} className="text-xs bg-white/10 rounded px-1.5 py-0.5 text-white/60">
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Personality */}
-      {player.personality && (
-        <div>
-          <div className="text-[10px] text-white/40 uppercase mb-0.5">Personality</div>
-          <p className="text-xs text-white/50 italic">{player.personality}</p>
-        </div>
-      )}
     </div>
   );
 }
