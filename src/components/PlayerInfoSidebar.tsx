@@ -6,6 +6,7 @@ import { Player, GameMessage, OceanScores } from '@/types';
 interface PlayerInfoSidebarProps {
   player: Player;
   messages: GameMessage[];
+  notes: string;
   onClose: () => void;
 }
 
@@ -263,7 +264,7 @@ function MessageDetail({
 
 // ─── Main Sidebar ──────────────────────────────────────────────────
 
-export default function PlayerInfoSidebar({ player, messages, onClose }: PlayerInfoSidebarProps) {
+export default function PlayerInfoSidebar({ player, messages, notes, onClose }: PlayerInfoSidebarProps) {
   const hpPct = player.hp / player.maxHp;
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
@@ -378,6 +379,16 @@ export default function PlayerInfoSidebar({ player, messages, onClose }: PlayerI
           <OceanRadar ocean={player.ocean} changedTraits={changedTraits} />
         )}
       </div>
+
+      {/* Therapist Notes */}
+      {notes && (
+        <div className="px-4 py-2.5 border-b border-white/5">
+          <div className="text-[10px] text-white/50 uppercase tracking-wider mb-1.5">Notes</div>
+          <p className="text-xs text-white/45 leading-snug italic">
+            {notes}
+          </p>
+        </div>
+      )}
 
       {/* Activity Timeline / Message Detail */}
       {selectedMessage && selectedIdx !== null ? (

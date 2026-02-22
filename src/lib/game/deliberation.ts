@@ -293,10 +293,7 @@ async function runPlayerTurn(
   if (validationResult.therapistNote) {
     const { playerId: notePlayerId, note } = validationResult.therapistNote;
     if (!currentSession.memory.playerNotes) currentSession.memory.playerNotes = {};
-    if (!currentSession.memory.playerNotes[notePlayerId]) {
-      currentSession.memory.playerNotes[notePlayerId] = [];
-    }
-    currentSession.memory.playerNotes[notePlayerId].push(note);
+    currentSession.memory.playerNotes[notePlayerId] = note;
   }
 
   // If a proposal was detected, initiate voting
@@ -358,10 +355,7 @@ export async function handleHumanMessage(
   if (validationResult.therapistNote) {
     const { playerId: notePlayerId, note } = validationResult.therapistNote;
     if (!session.memory.playerNotes) session.memory.playerNotes = {};
-    if (!session.memory.playerNotes[notePlayerId]) {
-      session.memory.playerNotes[notePlayerId] = [];
-    }
-    session.memory.playerNotes[notePlayerId].push(note);
+    session.memory.playerNotes[notePlayerId] = note;
   }
 
   // Check for proposal from the human

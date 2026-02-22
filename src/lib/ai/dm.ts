@@ -278,9 +278,9 @@ function buildInspectPlayerTool(session: Session): ToolDefinition {
       const name = args.player_name;
       const target = session.players.find(p => p.name.toLowerCase() === name?.toLowerCase());
       if (!target) return `No player named "${name}" in the party.`;
-      const notes = session.memory.playerNotes?.[target.id];
-      if (!notes || notes.length === 0) return `You haven't noticed any particular patterns about ${target.name} yet.`;
-      return notes.slice(-5).join(' ');
+      const assessment = session.memory.playerNotes?.[target.id];
+      if (!assessment) return `You haven't noticed any particular patterns about ${target.name} yet.`;
+      return assessment;
     },
   };
 }

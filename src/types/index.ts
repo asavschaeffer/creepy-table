@@ -150,8 +150,8 @@ export interface Memory {
   short: GameMessage[];
   /** Compressed summaries of past scenes */
   long: string[];
-  /** Therapist-style behavioral notes per player, persists across scenes */
-  playerNotes: Record<string, string[]>;
+  /** Running therapist assessment per player — evolves over time, never reset */
+  playerNotes: Record<string, string>;
 }
 
 // ─── Deliberation State ────────────────────────────────────────────

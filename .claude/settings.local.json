@@ -3,7 +3,8 @@
     "allow": [
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:warcraftcn.com)"
+      "WebFetch(domain:warcraftcn.com)",
+      "WebSearch"
     ]
   }
 }

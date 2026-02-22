@@ -228,9 +228,9 @@ export function applyOCEANAdjustments(
 // ─── Therapist Notes ────────────────────────────────────────────────
 
 /**
- * Generate a brief third-person behavioral observation about a player.
- * These notes accumulate as "therapist notes" — interpersonal patterns
- * that other players can optionally inspect via tool use.
+ * Generate or update a running therapist assessment for a player.
+ * Takes the current assessment (if any) and the latest behavior,
+ * returns an updated assessment that builds on previous observations.
  */
 async function generateTherapistNote(
   playerId: string,
@@ -239,21 +239,25 @@ async function generateTherapistNote(
   speech: string,
   session: Session
 ): Promise<string> {
-  const existingNotes = session.memory.playerNotes?.[playerId] || [];
-  const recentNotes = existingNotes.slice(-3).join(' ');
+  const currentAssessment = session.memory.playerNotes?.[playerId] || '';
 
   const prompt = `Player "${playerName}" in a collaborative RPG.
 
 Their private thought: "${thought}"
 What they said aloud: "${speech}"
 
-${recentNotes ? `Previous observations: ${recentNotes}` : ''}
+${currentAssessment ? `Current assessment:\n${currentAssessment}` : 'No prior assessment.'}
 
-Write one sentence, third-person, observing their interpersonal behavior in this moment. Focus on how they relate to the group — do they lead, defer, challenge, support, deflect? Note patterns if any.`;
+${currentAssessment
+    ? 'Update the assessment to incorporate this new behavior. Refine, don\'t repeat. If a pattern is strengthening, say so. If behavior contradicts the assessment, note the shift.'
+    : 'Write an initial assessment of this player\'s interpersonal style based on this first observation.'
+}
+
+2-3 sentences, third person. Focus on how they relate to the group.`;
 
   const note = await generateText(prompt, {
-    systemPrompt: 'You are a behavioral psychologist observing group dynamics. Write brief, clinical observations. One sentence only.',
-    maxTokens: 80,
+    systemPrompt: 'You are a behavioral psychologist maintaining a running assessment of group dynamics participants. Be concise and clinical. Revise your assessment as new evidence comes in.',
+    maxTokens: 120,
     temperature: 0.4,
   });
 

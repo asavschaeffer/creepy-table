@@ -437,21 +437,22 @@ export default function SessionPage() {
         </div>
       </header>
 
-      {/* Phase indicator — pinned below header */}
-      {started && (
-        <div className="flex justify-center py-1.5 bg-black/10">
-          <PhaseIndicator deliberation={session.deliberation} players={session.players} />
-        </div>
-      )}
-
       {/* Main content */}
       <div className="flex-1 flex overflow-hidden relative">
+        {/* Phase indicator — overlaid at top center */}
+        {started && (
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30">
+            <PhaseIndicator deliberation={session.deliberation} players={session.players} />
+          </div>
+        )}
+
         {/* Player info sidebar (left) — overlaid */}
         {selectedPlayerId && (
           <div className="absolute left-0 top-0 bottom-0 z-40">
             <PlayerInfoSidebar
               player={session.players.find(p => p.id === selectedPlayerId)!}
               messages={session.messages}
+              notes={session.memory?.playerNotes?.[selectedPlayerId] || ''}
               onClose={() => setSelectedPlayerId(null)}
             />
           </div>
